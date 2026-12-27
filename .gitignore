@@ -23,6 +23,8 @@ android/local.properties
 android/captures/
 android/.externalNativeBuild/
 android/.cxx/
+android/.kotlin/
+.kotlin/
 android/app/release/
 android/app/debug/
 *.apk

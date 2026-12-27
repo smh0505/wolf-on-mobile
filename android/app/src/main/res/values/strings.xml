@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Wolf on Mobile</string>
+    <string name="library_empty">No games yet.</string>
+    <string name="add_game">Add game folder</string>
+    <string name="start_engine_test">Start engine test</string>
+</resources>

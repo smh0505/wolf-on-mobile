@@ -78,8 +78,10 @@ cargo insta test --review
 cargo +nightly fuzz run <target>
 
 # Android
-cargo ndk -t arm64-v8a -o android/app/src/main/jniLibs build --release -p wolf-android
-cd android && ./gradlew assembleDebug        # Gradle also invokes cargo-ndk
+cargo ndk -t arm64-v8a -P 26 build -p wolf-android  # check only; -P 26 = minSdk (AAudio needs it)
+cd android && ./gradlew assembleDebug        # Gradle also invokes cargo-ndk (per-variant task)
+./gradlew assembleDebug -Pwolf.abis=arm64-v8a,x86_64  # x86_64 emulator: arm64 under the
+                                              # emulator's ARM translation fails JVM attach
 adb logcat -s wolf:*                          # engine logs
 ```
 

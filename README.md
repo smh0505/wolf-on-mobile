@@ -43,10 +43,11 @@ See [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) for the full list.
 
 ## Building
 
-> Not yet available — set up in milestone M0. Planned commands:
+> Builds and launches, but plays no games yet (milestone M0 in progress).
 
-Prerequisites: Rust (stable, pinned by `rust-toolchain.toml`), Android SDK + NDK, `cargo-ndk`,
-JDK 17.
+Prerequisites: Rust (pinned by `rust-toolchain.toml`, which also installs the Android targets),
+Android SDK with NDK 30.0.16248370 (Android Studio → SDK Manager → SDK Tools), `cargo-ndk`,
+JDK 17 or newer.
 
 ```sh
 # Desktop (development)
@@ -54,11 +55,14 @@ cargo build --workspace
 cargo test --workspace
 cargo run -p wolf-desktop -- <path-to-game-folder>
 
-# Android
-rustup target add aarch64-linux-android
+# Android (Gradle runs cargo-ndk itself; cargo must be on PATH)
 cargo install cargo-ndk
 cd android && ./gradlew assembleDebug
+# x86_64 emulator: also build the x86_64 library
+./gradlew assembleDebug -Pwolf.abis=arm64-v8a,x86_64
 ```
+
+The app version comes from `[workspace.package]` in `Cargo.toml`.
 
 ## Roadmap
 
