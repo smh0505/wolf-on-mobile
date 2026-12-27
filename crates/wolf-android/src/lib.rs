@@ -5,6 +5,7 @@
 
 #[cfg(target_os = "android")]
 mod activity {
+    use android_activity::input::{InputEvent, KeyAction, Keycode};
     use android_activity::{AndroidApp, InputStatus, MainEvent, PollEvent};
 
     /// Entry point called by `android-activity` on its own thread when `WolfGameActivity` starts.
@@ -20,11 +21,15 @@ mod activity {
         }
     }
 
-    /// Main loop: runs until the activity is destroyed. Rendering is added in milestone M0.
+    /// Main loop: runs until the activity is destroyed or Back is pressed. Rendering is added in
+    /// milestone M0.
+    ///
+    /// Returning from `android_main` makes `android-activity` finish the activity.
     fn run(app: &AndroidApp) {
         log::info!("wolf-android started");
         let mut destroyed = false;
-        loop {
+        let mut exit_requested = false;
+        while !exit_requested {
             app.poll_events(None, |event| match event {
                 PollEvent::Main(MainEvent::Destroy) => destroyed = true,
                 PollEvent::Main(event) => log::debug!("main event: {event:?}"),
@@ -33,9 +38,19 @@ mod activity {
             if destroyed {
                 break;
             }
-            // Drain input so GameActivity's input buffer never backs up.
+            // Drain input so GameActivity's input buffer never backs up. GameActivity reports
+            // every key as handled to Java, so Back never reaches the default "finish activity"
+            // path: the engine must handle it. For now Back exits; later it may become the game's
+            // cancel button or open a pause menu.
             if let Ok(mut events) = app.input_events_iter() {
-                while events.next(|_| InputStatus::Unhandled) {}
+                while events.next(|event| {
+                    if let InputEvent::KeyEvent(key) = event {
+                        if key.key_code() == Keycode::Back && key.action() == KeyAction::Up {
+                            exit_requested = true;
+                        }
+                    }
+                    InputStatus::Unhandled
+                }) {}
             }
         }
         log::info!("wolf-android stopped");
