@@ -22,6 +22,9 @@ archives and runs it — like EasyRPG Player does for RPG Maker 2000/2003.
    it.
 3. **Never commit game data** that the project did not author — not in tests, fixtures, docs, or
    examples. Fixtures live in `tests/fixtures/` and are made in WOLF RPG Editor by the project.
+   Follow the tier policy in [tests/fixtures/README.md](../tests/fixtures/README.md): synthetic or
+   authored-only content is committed with a `PROVENANCE.md`; editor base data, bundled assets and
+   real games stay local and their tests skip when absent.
 4. **Clean room.** Do not decompile, disassemble, or paste code from `Game.exe`, the editor, or
    leaked sources. Format knowledge comes from observed behavior, our own fixture files, and
    publicly documented community format notes; cite the source in a comment when a non-obvious

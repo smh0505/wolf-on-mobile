@@ -79,3 +79,6 @@ compat-report*.txt
 
 # Bulky Wolf RPG editor distributions dropped in for local testing
 /tools/wolf-editor/
+# Editor/runtime binaries must never land in fixtures (see tests/fixtures/README.md)
+tests/fixtures/**/*.exe
+tests/fixtures/**/*.dll
