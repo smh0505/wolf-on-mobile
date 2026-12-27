@@ -201,8 +201,9 @@ impl Renderer {
         let mut config = surface
             .get_default_config(&self.adapter, width.max(1), height.max(1))
             .ok_or(RenderError::UnsupportedSurface)?;
-        // Only render to the swapchain; the default may add usages (e.g. storage) that sRGB
-        // swapchain formats do not support.
+        // We only render into the swapchain. This equals wgpu's current default; it is set
+        // explicitly so a changed default cannot add usages (e.g. storage) that sRGB swapchain
+        // formats do not support.
         config.usage = wgpu::TextureUsages::RENDER_ATTACHMENT;
         // Fifo (vsync) is the only mode every platform must support.
         config.present_mode = wgpu::PresentMode::Fifo;
