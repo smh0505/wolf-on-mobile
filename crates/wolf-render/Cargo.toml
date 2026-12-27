@@ -12,6 +12,7 @@ workspace = true
 
 [dependencies]
 wgpu.workspace = true
+pollster.workspace = true
 bytemuck.workspace = true
 image.workspace = true
 fontdue.workspace = true
