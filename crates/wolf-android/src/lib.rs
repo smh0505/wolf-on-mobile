@@ -4,16 +4,40 @@
 //! the FFI boundary.
 
 #[cfg(target_os = "android")]
-#[no_mangle]
-fn android_main(_app: android_activity::AndroidApp) {
-    android_logger::init_once(
-        android_logger::Config::default()
-            .with_max_level(log::LevelFilter::Info)
-            .with_tag("wolf"),
-    );
-    if std::panic::catch_unwind(|| log::info!("wolf-android: not implemented yet (milestone M0)"))
-        .is_err()
-    {
-        log::error!("panic in android_main");
+mod activity {
+    use android_activity::{AndroidApp, InputStatus, MainEvent, PollEvent};
+
+    /// Entry point called by `android-activity` on its own thread when `WolfGameActivity` starts.
+    #[no_mangle]
+    fn android_main(app: AndroidApp) {
+        android_logger::init_once(
+            android_logger::Config::default()
+                .with_max_level(log::LevelFilter::Info)
+                .with_tag("wolf"),
+        );
+        if std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| run(&app))).is_err() {
+            log::error!("panic in android_main");
+        }
+    }
+
+    /// Main loop: runs until the activity is destroyed. Rendering is added in milestone M0.
+    fn run(app: &AndroidApp) {
+        log::info!("wolf-android started");
+        let mut destroyed = false;
+        loop {
+            app.poll_events(None, |event| match event {
+                PollEvent::Main(MainEvent::Destroy) => destroyed = true,
+                PollEvent::Main(event) => log::debug!("main event: {event:?}"),
+                _ => {}
+            });
+            if destroyed {
+                break;
+            }
+            // Drain input so GameActivity's input buffer never backs up.
+            if let Ok(mut events) = app.input_events_iter() {
+                while events.next(|_| InputStatus::Unhandled) {}
+            }
+        }
+        log::info!("wolf-android stopped");
     }
 }
