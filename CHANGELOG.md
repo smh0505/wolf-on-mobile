@@ -10,3 +10,5 @@ Versioning: [Semantic Versioning](https://semver.org/) — see
 ### Added
 - Project requirements, milestones, and contribution rules.
 - Android app skeleton: launcher screen and engine host screen (no games playable yet).
+- GPU rendering on desktop and Android (currently a solid test color).
+- Back button leaves the engine screen.

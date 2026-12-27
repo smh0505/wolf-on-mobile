@@ -3363,8 +3363,7 @@ dependencies = [
  "jni",
  "log",
  "ndk",
- "wgpu",
- "winit",
+ "raw-window-handle",
  "wolf-runtime",
 ]
 
@@ -3409,8 +3408,6 @@ dependencies = [
  "anyhow",
  "env_logger",
  "log",
- "pollster",
- "wgpu",
  "winit",
  "wolf-runtime",
 ]
@@ -3434,6 +3431,7 @@ dependencies = [
  "fontdue",
  "image",
  "log",
+ "pollster",
  "thiserror 2.0.24",
  "wgpu",
 ]
