@@ -1,0 +1,84 @@
+# Wolf on Mobile
+
+A native Android player for games made with **WOLF RPG Editor**, written in Rust.
+
+Wolf on Mobile reads a game's own data — the `Data/` folder or `.wolf` archives — and runs it with
+a clean-room reimplementation of the Wolf RPG runtime, in the same spirit as EasyRPG Player for
+RPG Maker 2000/2003. The original `Game.exe` is never executed.
+
+- **No emulation** — no Wine, Winlator, Box64, or x86 translation.
+- **No per-game ports** — any game in the supported format should run unmodified.
+- **No bundled games** — bring games you own.
+
+> **Status: planning (pre-M0).** No playable build yet. Initial target is WOLF RPG Editor **2.x**
+> games; 3.x support is planned after 1.0. There is no public release.
+
+## Planned features
+
+- Game library: add game folders via the Android file picker, see titles and last played.
+- Wolf RPG 2.x data and `.wolf` archive support (Pro-protected games with a user-supplied key).
+- Full event interpreter: common events, variables, databases, pictures, messages, movement.
+  Built-in battle and menu systems run as the game's own common events.
+- GPU rendering (`wgpu`), OGG/WAV/MP3 audio with loop points, MIDI via SoundFont.
+- Touch virtual pad, gamepad and keyboard support.
+- Saves compatible with the PC runtime's `SaveXX.sav`, so progress moves between PC and phone.
+
+See [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) for the full list.
+
+## Architecture
+
+| Part | Language | Role |
+|---|---|---|
+| `crates/wolf-formats` | Rust | Parsers for `.dat`, `.project`, `.mps`, `Game.dat` |
+| `crates/wolf-archive` | Rust | `.wolf` archive reading, virtual file system |
+| `crates/wolf-text` | Rust | Shift-JIS decoding, message control codes, text layout |
+| `crates/wolf-vm` | Rust | Event interpreter and game state (headless, deterministic) |
+| `crates/wolf-render` | Rust | `wgpu` renderer |
+| `crates/wolf-audio` | Rust | Mixer, decoders, MIDI synth |
+| `crates/wolf-runtime` | Rust | Frame loop, save/load |
+| `crates/wolf-cli` | Rust | Developer tools: dump data, extract archives |
+| `crates/wolf-desktop` | Rust | Desktop host for development |
+| `crates/wolf-android` | Rust | Android native entry point and JNI bridge |
+| `android/` | Kotlin | Jetpack Compose launcher shell |
+
+## Building
+
+> Not yet available — set up in milestone M0. Planned commands:
+
+Prerequisites: Rust (stable, pinned by `rust-toolchain.toml`), Android SDK + NDK, `cargo-ndk`,
+JDK 17.
+
+```sh
+# Desktop (development)
+cargo build --workspace
+cargo test --workspace
+cargo run -p wolf-desktop -- <path-to-game-folder>
+
+# Android
+rustup target add aarch64-linux-android
+cargo install cargo-ndk
+cd android && ./gradlew assembleDebug
+```
+
+## Roadmap
+
+Milestones M0–M10 lead to 1.0 (2.x games fully supported). Pre-1.0 versions follow milestones:
+`0.N.0` = milestone N complete. Details: [docs/MILESTONES.md](docs/MILESTONES.md).
+
+## Contributing
+
+- Commit and versioning rules: [docs/COMMITS_AND_VERSIONING.md](docs/COMMITS_AND_VERSIONING.md)
+- Changes: [CHANGELOG.md](CHANGELOG.md)
+- Never commit game data the project did not create. Test games live in `tests/fixtures/` and are
+  made with WOLF RPG Editor by the project.
+- Clean room: no decompiled or copied code from the official runtime or editor.
+
+## License
+
+[MIT](LICENSE)
+
+## Disclaimer
+
+WOLF RPG Editor is developed by SmokingWOLF. This project is an independent, unofficial
+reimplementation and is not affiliated with or endorsed by the WOLF RPG Editor developers.
+Games played with it remain the property of their authors.

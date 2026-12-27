@@ -1,0 +1,19 @@
+[package]
+name = "wolf-text"
+description = "Text encoding (Shift-JIS/UTF-8), message control codes and layout"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+encoding_rs.workspace = true
+thiserror.workspace = true
+log.workspace = true
+
+[dev-dependencies]
+insta.workspace = true

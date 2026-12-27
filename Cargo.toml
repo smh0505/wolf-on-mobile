@@ -1,0 +1,74 @@
+[workspace]
+resolver = "2"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.0.0"
+edition = "2021"
+rust-version = "1.96"
+license = "MIT"
+publish = false
+
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+missing_debug_implementations = "warn"
+
+[workspace.lints.clippy]
+dbg_macro = "warn"
+print_stdout = "warn"
+print_stderr = "warn"
+
+[workspace.dependencies]
+# Internal crates
+wolf-formats = { path = "crates/wolf-formats" }
+wolf-archive = { path = "crates/wolf-archive" }
+wolf-text = { path = "crates/wolf-text" }
+wolf-vm = { path = "crates/wolf-vm" }
+wolf-render = { path = "crates/wolf-render" }
+wolf-audio = { path = "crates/wolf-audio" }
+wolf-runtime = { path = "crates/wolf-runtime" }
+
+# Errors and logging
+thiserror = "2.0"
+anyhow = "1.0"
+log = "0.4"
+env_logger = "0.11"
+android_logger = "0.15"
+
+# Data
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+encoding_rs = "0.8"
+
+# Graphics
+wgpu = "31"
+winit = "0.30"
+pollster = "1.0"
+bytemuck = { version = "1.25", features = ["derive"] }
+image = { version = "0.25", default-features = false, features = ["png", "bmp", "jpeg"] }
+fontdue = "0.9"
+
+# Audio (cpal uses AAudio on Android, WASAPI on Windows)
+cpal = "0.18"
+symphonia = { version = "0.6", default-features = false, features = ["ogg", "vorbis", "wav", "pcm", "mp3"] }
+rustysynth = "1.3"
+
+# Android
+android-activity = { version = "0.6", features = ["game-activity"] }
+jni = "0.22"
+ndk = "0.9"
+
+# CLI
+clap = { version = "4.6", features = ["derive"] }
+
+# Testing
+insta = { version = "1.49", features = ["json"] }
+proptest = "1.12"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+panic = "unwind" # FFI entry points rely on catch_unwind
+
+[profile.dev.package."*"]
+opt-level = 2 # keep wgpu/symphonia usable in debug builds

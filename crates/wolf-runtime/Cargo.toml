@@ -1,0 +1,22 @@
+[package]
+name = "wolf-runtime"
+description = "Frame loop gluing VM, renderer, audio and input; save/load"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+wolf-formats.workspace = true
+wolf-archive.workspace = true
+wolf-text.workspace = true
+wolf-vm.workspace = true
+wolf-render.workspace = true
+wolf-audio.workspace = true
+thiserror.workspace = true
+log.workspace = true
+serde.workspace = true

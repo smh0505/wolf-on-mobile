@@ -1,0 +1,20 @@
+[package]
+name = "wolf-formats"
+description = "Pure parsers for WOLF RPG Editor data files (Game.dat, .dat/.project, .mps)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+thiserror.workspace = true
+log.workspace = true
+serde.workspace = true
+
+[dev-dependencies]
+insta.workspace = true
+proptest.workspace = true

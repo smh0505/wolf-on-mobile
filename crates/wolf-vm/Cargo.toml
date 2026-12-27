@@ -1,0 +1,22 @@
+[package]
+name = "wolf-vm"
+description = "Headless, deterministic WOLF RPG event interpreter and game state"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+wolf-formats.workspace = true
+wolf-text.workspace = true
+thiserror.workspace = true
+log.workspace = true
+serde.workspace = true
+
+[dev-dependencies]
+insta.workspace = true
+proptest.workspace = true
