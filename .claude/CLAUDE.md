@@ -146,6 +146,24 @@ Full rules: [docs/COMMITS_AND_VERSIONING.md](../docs/COMMITS_AND_VERSIONING.md).
 - Releases: `chore(release): vX.Y.Z` commit + annotated tag; APK only as draft/private GitHub
   release.
 
+### Git identity, signing and pushing
+
+Remote: `github.com/smh0505/wolf-on-mobile` (public). Check these before every commit and push:
+
+- **Author/committer email** must be the GitHub no-reply address
+  `42821865+smh0505@users.noreply.github.com` (set in local and global git config). Never commit
+  with another address; the old university address is dead and must not reappear.
+- **Every commit is signed** (SSH key, `commit.gpgsign = true` in global config; the key is
+  registered on GitHub as a signing key). Check with `git cat-file commit HEAD | grep gpgsig`.
+  Unsigned commits show as "Unverified" on GitHub.
+- **History rewrites drop signatures.** `git filter-branch`, `fast-export`/`fast-import` and
+  similar tools strip them; re-sign afterwards (`git rebase --root --exec` with
+  `git commit --amend --no-edit -S`, keeping `GIT_COMMITTER_DATE` from `%aI`).
+- **The repository uses SHA-256 object format** (local and remote). SHA-1 clones or tools cannot
+  push to it; suspect this first on hash-format errors.
+- **Push only when the user asks.** Never force-push or rewrite pushed history without explicit
+  confirmation; use `--force-with-lease`.
+
 ## Definition of done for a change
 
 1. `cargo fmt`, `cargo clippy -D warnings`, `cargo test --workspace` pass.
