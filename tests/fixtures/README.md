@@ -36,7 +36,9 @@ systems (REQUIREMENTS R-9) or real-game compatibility runs (M10).
 
 - Lives only in ignored folders: `/games/`, `/local-games/`, `/tools/wolf-editor/`.
 - Tests find it through environment variables (convention: `WOLF_LOCAL_<WHAT>`, e.g.
-  `WOLF_LOCAL_BASE_DATA=/path/to/Data`) and **skip with a message** when unset, so fresh clones
+  `WOLF_LOCAL_BASE_DATA=/path/to/Data`, `WOLF_LOCAL_GAME_DIR=/path/to/game` for a purchased
+  game, see [docs/M1_BACKLOG.md](../../docs/M1_BACKLOG.md#real-game-check)) and **skip with a
+  message** when unset, so fresh clones
   and CI still pass.
 - Never copy local data, excerpts of it, or snapshots generated from it into the repo.
   Snapshot tests on local data keep their snapshots outside the repo too.

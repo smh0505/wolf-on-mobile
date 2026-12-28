@@ -82,6 +82,36 @@ Community references for these formats: [formats/references.md](formats/referenc
 
 - Korean edition = CP949 and English edition = Windows-1252: both unverified.
 
+## Real-game check
+
+When the maintainer provides a purchased game, run it through everything implemented so far and
+use it to narrow the open questions. A real game finds questions; fixtures answer them (we do not
+know which editor settings produced its bytes).
+
+Rules (local tier, see [tests/fixtures/README.md](../tests/fixtures/README.md)):
+
+- Keep it in `/games/` or `/local-games/` (gitignored). Tests read it through
+  `WOLF_LOCAL_GAME_DIR` and skip when it is unset.
+- Commit nothing from it: no files, excerpts, snapshots or quoted text. Docs may say "seen in a
+  local game" with counts or value ranges only.
+- `.wolf` archives need the M2 archive reader; until then only an unpacked `Data/` works.
+  Pro-protected archives open only with a key the maintainer enters (hard rule 5). 3.x games are
+  reported as unsupported (hard rule 8).
+
+Steps:
+
+1. Check the version (2.x vs 3.x) and the text encoding.
+2. Parse every file with `wolf-cli dump` (maps, databases, and each parser added later). Each
+   error or trailing-bytes warning becomes a bug or an open question.
+3. `wolf-cli commands <game>`: list undecoded command codes; use the counts to order fixture work.
+4. Gather statistics for the open questions above, e.g. condition operators, variable-reference
+   ranges, DB reference codes, data-ID settings, the per-field 5-byte record, unknown map and
+   page fields. Record only the counts and ranges in the format docs, marked "local game".
+5. Extend the local test (`crates/wolf-formats/tests/local_sample_game.rs` or a sibling) to
+   parse the game when `WOLF_LOCAL_GAME_DIR` is set.
+6. Later milestones reuse it: M3 map rendering, M4/M5 playthrough, M10 compatibility list
+   (title and status only).
+
 ## Fixtures needed
 
 | Fixture | Contents | Covers |
