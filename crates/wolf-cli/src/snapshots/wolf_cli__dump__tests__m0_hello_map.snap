@@ -1,0 +1,101 @@
+---
+source: crates/wolf-cli/src/dump.rs
+expression: v
+---
+{
+  "events": [
+    {
+      "id": 0,
+      "name": "",
+      "pages": [
+        {
+          "animation_speed": 3,
+          "blend": 0,
+          "commands": [
+            {
+              "indent": 0,
+              "ints": [
+                101
+              ],
+              "route": null,
+              "strings": [
+                "Hello, Wolf! こんにちは"
+              ]
+            },
+            {
+              "indent": 0,
+              "ints": [
+                173,
+                -2,
+                0
+              ],
+              "route": null,
+              "strings": []
+            },
+            {
+              "indent": 0,
+              "ints": [
+                0
+              ],
+              "route": null,
+              "strings": []
+            }
+          ],
+          "conditions": [
+            {
+              "operator": 32,
+              "value": 0,
+              "variable": 1000000
+            },
+            {
+              "operator": 32,
+              "value": 0,
+              "variable": 1000000
+            },
+            {
+              "operator": 32,
+              "value": 0,
+              "variable": 1000000
+            },
+            {
+              "operator": 32,
+              "value": 0,
+              "variable": 1000000
+            }
+          ],
+          "graphic": "",
+          "graphic_direction": 2,
+          "graphic_frame": 1,
+          "graphic_tile": -1,
+          "move_frequency": 3,
+          "move_route": [],
+          "move_speed": 3,
+          "move_type": 0,
+          "opacity": 255,
+          "options": 35,
+          "range_x": 0,
+          "range_y": 0,
+          "route_options": 2,
+          "shadow": 0,
+          "trigger": 1,
+          "unknown2": 3
+        }
+      ],
+      "unknown1": 0,
+      "x": 10,
+      "y": 7
+    }
+  ],
+  "header_bytes": [
+    100,
+    0,
+    0,
+    0,
+    101
+  ],
+  "header_string": "なし",
+  "height": 15,
+  "layers": "omitted; pass --tiles",
+  "tileset": 0,
+  "width": 20
+}

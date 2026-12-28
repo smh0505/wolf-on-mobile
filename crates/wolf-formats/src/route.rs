@@ -9,7 +9,7 @@ use crate::reader::Reader;
 const STEP_TRAILER: [u8; 2] = [0x01, 0x00];
 
 /// One step of a movement route.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
 pub struct MoveCommand {
     /// Movement code, e.g. 0x16 = turn right, 0x2F = wait (community parser's table).
     pub code: u8,
@@ -18,7 +18,7 @@ pub struct MoveCommand {
 }
 
 /// The movement route attached to a "move event" command (code 201).
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
 pub struct CommandRoute {
     /// Five bytes before the flags; `03 03 03 00 03` in the sample game. Not yet decoded
     /// (possibly animation speed, move speed, frequency).

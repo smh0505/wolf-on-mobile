@@ -11,7 +11,7 @@ use crate::string::WolfString;
 ///
 /// Every command has the same generic shape, so lists can always be read even when a command
 /// code is unknown (see CLAUDE.md, "Unknown commands").
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
 pub struct RawCommand {
     /// Integer arguments. `ints[0]` is the command code; never empty.
     pub ints: Vec<i32>,
@@ -33,6 +33,18 @@ impl RawCommand {
     pub fn args(&self) -> &[i32] {
         &self.ints[1..]
     }
+}
+
+/// Name of a command code whose meaning has been verified with a fixture
+/// (docs/formats/commands.md), or `None`.
+pub fn known_command_name(code: i32) -> Option<&'static str> {
+    Some(match code {
+        0 => "end of list",
+        101 => "show message",
+        121 => "set variable",
+        201 => "move event",
+        _ => return None,
+    })
 }
 
 /// Reads `count` commands.

@@ -14,8 +14,8 @@ mod reader;
 mod route;
 mod string;
 
-pub use command::RawCommand;
+pub use command::{known_command_name, RawCommand};
 pub use error::{FormatError, Result};
 pub use map::{parse_map, EventPage, Map, MapEvent, PageCondition, EMPTY_TILE};
 pub use route::{CommandRoute, MoveCommand};
-pub use string::WolfString;
+pub use string::{WolfString, SERDE_TAG as WOLF_STRING_SERDE_TAG};

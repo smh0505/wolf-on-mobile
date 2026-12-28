@@ -34,6 +34,23 @@ impl WolfString {
     }
 }
 
+/// Map key under which [`WolfString`] serializes its raw bytes.
+///
+/// Serialized output does not know the game's encoding, so a string becomes
+/// `{"$wolf_string": "<hex bytes>"}`. Consumers that know the encoding (e.g. `wolf-cli dump`)
+/// replace these objects with decoded text.
+pub const SERDE_TAG: &str = "$wolf_string";
+
+impl serde::Serialize for WolfString {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        use serde::ser::SerializeMap;
+        let hex: String = self.0.iter().map(|b| format!("{b:02x}")).collect();
+        let mut map = serializer.serialize_map(Some(1))?;
+        map.serialize_entry(SERDE_TAG, &hex)?;
+        map.end()
+    }
+}
+
 impl fmt::Debug for WolfString {
     /// Shows the Shift-JIS reading, which is right for all 2.x data, and marks undecodable bytes.
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {

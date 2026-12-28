@@ -21,7 +21,7 @@ const MAP_END: &[u8] = &[0x66];
 pub const EMPTY_TILE: u32 = 100_000;
 
 /// A parsed map.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
 pub struct Map {
     /// The 5 bytes after the signature. 2.2961 writes `64 00 00 00 65`; meaning unknown, kept
     /// for version detection.
@@ -53,7 +53,7 @@ impl Map {
 }
 
 /// An event placed on a map.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
 pub struct MapEvent {
     /// Event number on this map.
     pub id: u32,
@@ -70,7 +70,7 @@ pub struct MapEvent {
 }
 
 /// One page of a map event.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
 pub struct EventPage {
     /// Tileset tile used as the event's graphic, or -1 for none (then `graphic` may name a
     /// file). Verified in m1-routes (tile 6 chosen in the editor).
@@ -119,7 +119,7 @@ pub struct EventPage {
 }
 
 /// One page condition, stored as three parallel arrays on disk.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, serde::Serialize)]
 pub struct PageCondition {
     /// Operator byte as stored (0x20 for every unused slot in m0-hello). Not yet decoded.
     pub operator: u8,

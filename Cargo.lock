@@ -3395,10 +3395,12 @@ dependencies = [
  "anyhow",
  "clap",
  "env_logger",
+ "insta",
  "log",
  "serde_json",
  "wolf-archive",
  "wolf-formats",
+ "wolf-text",
 ]
 
 [[package]]
