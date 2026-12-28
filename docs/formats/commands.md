@@ -3,6 +3,9 @@
 Used by map event pages (`.mps`) and, presumably, `CommonEvent.dat` (to be checked).
 Parser: `crates/wolf-formats/src/command.rs`.
 
+Other community references, not yet used here: [references.md](references.md). WodiLib and
+wolf-rpg-formats describe most command codes; check them first when naming a new code.
+
 ## Generic layout
 
 Verified against `tests/fixtures/m0-hello` (editor 2.2961). Every command has the same shape, so

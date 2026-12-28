@@ -9,7 +9,8 @@ reimplementation of the Wolf RPG runtime in Rust** that reads a game's `Data/` f
 archives and runs it — like EasyRPG Player does for RPG Maker 2000/2003.
 
 - Requirements: [docs/REQUIREMENTS.md](../docs/REQUIREMENTS.md)
-- Roadmap: [docs/MILESTONES.md](../docs/MILESTONES.md)
+- Roadmap: [docs/MILESTONES.md](../docs/MILESTONES.md); current milestone backlog:
+  [docs/M1_BACKLOG.md](../docs/M1_BACKLOG.md)
 - License: MIT. Distribution: GitHub only, no public release yet.
 - Launcher UI: Kotlin + Jetpack Compose (thin shell, no engine logic). Engine: Rust.
 
@@ -28,7 +29,9 @@ archives and runs it — like EasyRPG Player does for RPG Maker 2000/2003.
 4. **Clean room.** Do not decompile, disassemble, or paste code from `Game.exe`, the editor, or
    leaked sources. Format knowledge comes from observed behavior, our own fixture files, and
    publicly documented community format notes; cite the source in a comment when a non-obvious
-   format detail is implemented.
+   format detail is implemented. Community projects are references only: check the license first
+   (no license = do not read the code), never copy code, cite them in `docs/formats/`, and verify
+   every fact against our own fixtures. Vetted list: [docs/formats/references.md](../docs/formats/references.md).
 5. **No key cracking.** Do not implement brute-force or recovery of Pro-edition protection keys.
    Protected archives open only with a key the user enters.
 6. **No panics across FFI.** Every `extern "C"`/JNI entry point wraps its body in
@@ -71,8 +74,8 @@ cargo test --workspace
 cargo clippy --workspace --all-targets -- -D warnings
 cargo fmt --all
 cargo run -p wolf-desktop -- <path-to-game-folder>
-cargo run -p wolf-cli -- dump <file>          # inspect a data file as JSON
-cargo run -p wolf-cli -- commands <game-dir>  # histogram of event command codes
+cargo run -p wolf-cli -- dump <file>          # inspect a data file as JSON (--encoding, --tiles)
+cargo run -p wolf-cli -- commands <game-dir>  # histogram of event command codes (--json)
 
 # Snapshot tests
 cargo insta test --review

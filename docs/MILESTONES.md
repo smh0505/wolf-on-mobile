@@ -26,13 +26,16 @@ Estimates assume one developer working part-time with AI assistance; treat them 
 
 **Goal:** Read every file in an unpacked 2.x `Data/` tree. (F-1, F-3, F-5)
 
+Progress, open questions and fixtures still needed: [M1_BACKLOG.md](M1_BACKLOG.md).
+
 - `wolf-formats`: `Game.dat`, `CommonEvent.dat`, DB `.project`/`.dat` (all three DBs),
   `TileSetData.dat`, `MapTree.dat`, `.mps` maps with event pages and command lists.
 - Typed command model: decode every event command into an enum with raw fallback
   (`Command::Unknown { code, ints, strings }`).
-- Shift-JIS handling in `wolf-text` (encoding abstracted so UTF-8 can be added post-1.0).
+- Text decoding in `wolf-text`: Shift-JIS (Japanese editor), CP949 (Korean) and Windows-1252
+  (English); encoding is a parameter so UTF-8 (3.x) can be added post-1.0.
 - Version detection: recognize 3.x files and return a clear "unsupported version" error.
-- `wolf-cli dump <path>` prints any file as JSON/YAML; `wolf-cli commands <game>` histograms
+- `wolf-cli dump <path>` prints any file as JSON; `wolf-cli commands <game>` histograms
   command codes used by a game.
 - Snapshot tests per file type for 2.x fixtures. Fuzz targets for each parser.
 

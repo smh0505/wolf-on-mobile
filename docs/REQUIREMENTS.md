@@ -200,7 +200,9 @@ crates.
 
 - Clean-room reimplementation from observable behavior, public documentation, and
   community-documented file formats. Do not decompile or copy code from `Game.exe`, DXLib-based
-  runtime binaries, or the editor.
+  runtime binaries, or the editor. Open-source community projects may be read as format
+  references when their license allows it; their code is never copied, and every detail is
+  verified against project-authored fixtures (see [formats/references.md](formats/references.md)).
 - Never commit commercial or third-party game data to the repository, including in tests.
 - Decrypting standard `.wolf` archives is required to read the user's own game data. **Pro-edition
   protection keys are not cracked or brute-forced**; protected games work only with a key the user

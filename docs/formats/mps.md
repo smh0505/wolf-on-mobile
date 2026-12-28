@@ -11,6 +11,8 @@ Parser: `crates/wolf-formats/src/map.rs`.
 | `tests/fixtures/m1-routes` (editor 2.2961) | tile graphics, custom routes, "move event" routes, page conditions, with the editor settings recorded in its NOTES.md |
 | editor sample game, `Data_Sample/MapData/*.mps` (2.2961, local only, never committed) | all 4 maps parse to the end marker with this layout (31 events, 526 commands); fields marked "sample" |
 
+Other community references, not yet used for this file: [references.md](references.md).
+
 Status column: **verified** = matches a committed fixture; **sample** = only seen in the sample
 game; **reference** = from the community parser, not
 yet present in a fixture; **unknown** = read and kept, meaning not known.

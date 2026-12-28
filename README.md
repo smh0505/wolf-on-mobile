@@ -10,8 +10,9 @@ RPG Maker 2000/2003. The original `Game.exe` is never executed.
 - **No per-game ports** — any game in the supported format should run unmodified.
 - **No bundled games** — bring games you own.
 
-> **Status: planning (pre-M0).** No playable build yet. Initial target is WOLF RPG Editor **2.x**
-> games; 3.x support is planned after 1.0. There is no public release.
+> **Status: M1 (data formats) in progress.** M0 (app skeleton) is done; no game is playable yet.
+> Initial target is WOLF RPG Editor **2.x** games; 3.x support is planned after 1.0. There is no
+> public release.
 
 ## Planned features
 
@@ -29,21 +30,21 @@ See [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) for the full list.
 
 | Part | Language | Role |
 |---|---|---|
-| `crates/wolf-formats` | Rust | Parsers for `.dat`, `.project`, `.mps`, `Game.dat` |
+| `crates/wolf-formats` | Rust | Parsers for `.mps` maps; databases, `Game.dat` and others to come |
 | `crates/wolf-archive` | Rust | `.wolf` archive reading, virtual file system |
-| `crates/wolf-text` | Rust | Shift-JIS decoding, message control codes, text layout |
+| `crates/wolf-text` | Rust | Text decoding (Shift-JIS, CP949, Windows-1252); control codes and layout to come |
 | `crates/wolf-vm` | Rust | Event interpreter and game state (headless, deterministic) |
 | `crates/wolf-render` | Rust | `wgpu` renderer |
 | `crates/wolf-audio` | Rust | Mixer, decoders, MIDI synth |
 | `crates/wolf-runtime` | Rust | Frame loop, save/load |
-| `crates/wolf-cli` | Rust | Developer tools: dump data, extract archives |
+| `crates/wolf-cli` | Rust | Developer tools: `dump` data files as JSON, `commands` histogram; archive extraction to come |
 | `crates/wolf-desktop` | Rust | Desktop host for development |
 | `crates/wolf-android` | Rust | Android native entry point and JNI bridge |
 | `android/` | Kotlin | Jetpack Compose launcher shell |
 
 ## Building
 
-> Builds and launches, but plays no games yet (milestone M0 in progress).
+> Builds and launches, but plays no games yet.
 
 Prerequisites: Rust (pinned by `rust-toolchain.toml`, which also installs the Android targets),
 Android SDK with NDK 30.0.16248370 (Android Studio → SDK Manager → SDK Tools), `cargo-ndk`,
@@ -59,6 +60,10 @@ cargo build --workspace
 cargo test --workspace
 cargo run -p wolf-desktop -- <path-to-game-folder>
 
+# Inspect game data
+cargo run -p wolf-cli -- dump <game>/Data/MapData/Map000.mps   # --encoding cp949|cp1252|utf8, --tiles
+cargo run -p wolf-cli -- commands <game>                       # --json
+
 # Android (Gradle runs cargo-ndk itself; cargo must be on PATH)
 cargo install cargo-ndk
 cd android && ./gradlew assembleDebug
@@ -71,7 +76,8 @@ The app version comes from `[workspace.package]` in `Cargo.toml`.
 ## Roadmap
 
 Milestones M0–M10 lead to 1.0 (2.x games fully supported). Pre-1.0 versions follow milestones:
-`0.N.0` = milestone N complete. Details: [docs/MILESTONES.md](docs/MILESTONES.md).
+`0.N.0` = milestone N complete. Details: [docs/MILESTONES.md](docs/MILESTONES.md); current work:
+[docs/M1_BACKLOG.md](docs/M1_BACKLOG.md).
 
 ## Contributing
 
@@ -79,7 +85,16 @@ Milestones M0–M10 lead to 1.0 (2.x games fully supported). Pre-1.0 versions fo
 - Changes: [CHANGELOG.md](CHANGELOG.md)
 - Never commit game data the project did not create. Test games live in `tests/fixtures/` and are
   made with WOLF RPG Editor by the project.
-- Clean room: no decompiled or copied code from the official runtime or editor.
+- Clean room: no decompiled or copied code from the official runtime or editor. Format notes live
+  in [docs/formats/](docs/formats/); open-source community projects are used only as references,
+  see [docs/formats/references.md](docs/formats/references.md).
+
+## AI-generated content
+
+Most of this repository, including code, documentation and test tooling, was written with the help
+of AI coding assistants (Anthropic's Claude, via Claude Code) under the direction and review of the
+maintainer. Test fixtures are made by hand in WOLF RPG Editor. Commits written with AI assistance
+carry a `Co-Authored-By` trailer naming the model. Report problems through GitHub issues as usual.
 
 ## License
 

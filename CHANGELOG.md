@@ -7,6 +7,11 @@ Versioning: [Semantic Versioning](https://semver.org/) — see
 
 ## [Unreleased]
 
+### Added
+- Developer tool `wolf-cli`: `dump` prints a map file as JSON, `commands` lists how often each
+  event command is used in a game's maps.
+- Text decoding for games made with the Korean and English editors (not yet verified).
+
 ## [0.1.0] - 2026-12-28
 
 Milestone M0 (skeleton). Not released.
