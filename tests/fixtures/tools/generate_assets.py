@@ -1,8 +1,8 @@
-"""Generate the project-authored placeholder images for the m0-hello fixture.
+"""Generate the project-authored placeholder images shared by the authored fixtures.
 
-Usage (from the repo root):
+Usage (from the repo root), for example:
 
-    uv run --no-project --with pillow tests/fixtures/m0-hello/generate_assets.py tests/fixtures/m0-hello/Data
+    uv run --no-project --with pillow tests/fixtures/tools/generate_assets.py tests/fixtures/m0-hello/Data
 
 Writes MapChip/[Base]WorldMap_custom.png and SystemGraphic/{WindowBase,CursorBase,Text_Pause}.png
 into the given Data directory. Plain shapes only; no third-party material. Initial version written

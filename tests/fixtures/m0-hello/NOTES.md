@@ -81,7 +81,7 @@ Confirmed by the `wolf-formats` map parser (`crates/wolf-formats/tests/m0_hello.
 ## Regenerating images
 
 ```sh
-uv run --no-project --with pillow tests/fixtures/m0-hello/generate_assets.py tests/fixtures/m0-hello/Data
+uv run --no-project --with pillow tests/fixtures/tools/generate_assets.py tests/fixtures/m0-hello/Data
 ```
 
 Output is deterministic; the committed PNGs equal the script's output.
