@@ -49,6 +49,10 @@ Prerequisites: Rust (pinned by `rust-toolchain.toml`, which also installs the An
 Android SDK with NDK 30.0.16248370 (Android Studio → SDK Manager → SDK Tools), `cargo-ndk`,
 JDK 17 or newer.
 
+Gradle finds the SDK through the `ANDROID_HOME` environment variable, or through
+`android/local.properties` (`sdk.dir=...`, never committed; Android Studio writes it when it opens
+the project). Open a new terminal after setting `ANDROID_HOME`.
+
 ```sh
 # Desktop (development)
 cargo build --workspace
