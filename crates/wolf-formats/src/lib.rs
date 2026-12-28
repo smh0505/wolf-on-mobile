@@ -11,9 +11,11 @@ mod command;
 mod error;
 mod map;
 mod reader;
+mod route;
 mod string;
 
 pub use command::RawCommand;
 pub use error::{FormatError, Result};
-pub use map::{parse_map, EventPage, Map, MapEvent, MoveCommand, PageCondition, EMPTY_TILE};
+pub use map::{parse_map, EventPage, Map, MapEvent, PageCondition, EMPTY_TILE};
+pub use route::{CommandRoute, MoveCommand};
 pub use string::WolfString;

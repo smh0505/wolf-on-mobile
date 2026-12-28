@@ -8,8 +8,11 @@ Parser: `crates/wolf-formats/src/map.rs`.
 |---|---|
 | [wolfrpg-map-parser 0.6.0](https://github.com/G1org1owo/wolfrpg-map-parser) (MIT, community) | field order, marker bytes, meanings of page fields; read as reference only, no code copied |
 | `tests/fixtures/m0-hello` (editor 2.2961) | byte-by-byte check of every field marked "verified" |
+| `tests/fixtures/m1-routes` (editor 2.2961) | tile graphics, custom routes, "move event" routes, page conditions, with the editor settings recorded in its NOTES.md |
+| editor sample game, `Data_Sample/MapData/*.mps` (2.2961, local only, never committed) | all 4 maps parse to the end marker with this layout (31 events, 526 commands); fields marked "sample" |
 
-Status column: **verified** = matches m0-hello; **reference** = from the community parser, not
+Status column: **verified** = matches a committed fixture; **sample** = only seen in the sample
+game; **reference** = from the community parser, not
 yet present in a fixture; **unknown** = read and kept, meaning not known.
 
 All integers are little-endian. Strings: `u32` byte length including a terminating NUL, then the
@@ -56,24 +59,25 @@ against `reference.png`). Values in the bottom layer index the base tileset imag
 
 | Size | Field | Status | Notes |
 |---|---|---|---|
-| 5 | signature `79 FF FF FF FF` | verified | |
+| 1 | page marker `0x79` | verified | |
+| i32 | graphic tile | verified | tileset tile used as the event's graphic; `-1` = none. The community parser treats these 4 bytes as a fixed `FF FF FF FF` signature, which fails on such pages |
 | string | graphic file | verified | empty = none |
 | u8 | graphic direction/row | unknown | `2` for no graphic. The community parser decodes `(b >> 1) - 1` without explanation |
 | u8 | graphic frame/column | unknown | `1` |
 | u8 | opacity | verified | `255` |
 | u8 | blend | reference | 0 normal, 1 add, 2 multiply, 3 subtract |
 | u8 | trigger | verified (1) | 0 confirm key, **1 autorun**, 2 parallel, 3 player touch, 4 event touch |
-| 4 × u8 | condition operators | unknown | `0x20` for unused slots; community parser uses the high nibble |
-| 4 × i32 | condition variables | verified (unused) | `1000000` for unused slots |
-| 4 × i32 | condition values | verified (unused) | `0` |
+| 4 × u8 | condition operators | partly verified | `0x20` unused, `0x11` = "≥" (m1-routes); full table open. Community parser uses the high nibble |
+| 4 × i32 | condition variables | verified | `2000000` = normal variable 0; `1000000` in unused slots |
+| 4 × i32 | condition values | verified | |
 | u8 | animation speed | verified | `3` (editor default) |
 | u8 | move speed | verified | `3` |
 | u8 | move frequency | verified | `3` |
-| u8 | move type | reference | 0 none, 1 custom, 2 random, 3 approach hero |
+| u8 | move type | verified (0, 1) | 0 none, 1 custom, 2 random, 3 approach hero |
 | u8 | options | reference | `0x23` default. Bits: 0x01 idle anim, 0x02 move anim, 0x04 fixed direction, 0x08 slip through, 0x10 above hero, 0x20 square hit box, 0x40 half step up |
-| u8 | (byte) | unknown | `2` |
-| u32 | move route length | verified (0) | |
-| moves | move route | reference | see below |
+| u8 | route options | verified | `0x01` repeat, `0x02` skip if blocked; default `2`, `3` with both ticked |
+| u32 | move route length | verified | |
+| moves | move route | verified | see below |
 | u32 | command count | verified | |
 | commands | command list | verified | see [commands.md](commands.md) |
 | u32 | (field) | unknown | `3` |
@@ -84,14 +88,35 @@ against `reference.png`). Values in the bottom layer index the base tileset imag
 
 ### Move route step
 
-Not yet in a fixture. The community parser reads a `u16` code whose high byte equals the number
-of `u32` arguments that follow (e.g. `0x0215` jump: 2 args), then 2 bytes it does not check. We
-read it as `u8` code, `u8` argument count, `i32` × count, 2 trailing bytes. To be verified with a
-fixture containing a custom route.
+| Size | Field | Status | Notes |
+|---|---|---|---|
+| u8 | code | verified | see table below |
+| u8 | argument count `n` | verified | |
+| n × i32 | arguments | verified | |
+| 2 | trailer `01 00` | verified | every step in m1-routes and the sample game |
+
+Codes verified in m1-routes: `0x00` move down, `0x01` move left, `0x03` move up, `0x0A` face right,
+`0x15` jump (2 args: x, y), `0x2F` wait (1 arg: frames). The community parser's table lists the
+others (e.g. `0x16` turn right, seen in the sample game).
+
+The community parser reads the first two bytes as one `u16` code whose high byte happens to be the
+argument count (e.g. `0x0215` jump: 2 args).
+
+### Move route in a command
+
+A command whose terminator byte is `1` (seen on code 201, "move event") is followed by:
+
+| Size | Field | Status | Notes |
+|---|---|---|---|
+| 5 | (bytes) | unknown | `03 03 03 00 03` in m1-routes and the sample game; probably speeds/frequency |
+| u8 | flags | unknown | `06` in m1-routes, `02` in the sample game; bits not yet mapped to the dialog options |
+| u32 | step count | verified | |
+| steps | | verified | as above |
 
 ## Open questions
 
 - Meaning of the 5 header bytes and the header string; what 3.x writes there.
-- Graphic direction/frame encoding; condition operator encoding.
+- Graphic direction/frame encoding; full condition operator table.
+- Route bytes and flags inside the "move event" command.
 - Unknown event and page fields.
 - Autotile values in the tile layers.

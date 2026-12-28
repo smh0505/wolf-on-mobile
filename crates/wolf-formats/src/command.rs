@@ -4,6 +4,7 @@
 
 use crate::error::{FormatError, Result};
 use crate::reader::Reader;
+use crate::route::{read_command_route, CommandRoute};
 use crate::string::WolfString;
 
 /// One event command as stored on disk, before typed decoding.
@@ -18,6 +19,8 @@ pub struct RawCommand {
     pub indent: u8,
     /// String arguments.
     pub strings: Vec<WolfString>,
+    /// Movement route, present on "move event" commands (code 201).
+    pub route: Option<CommandRoute>,
 }
 
 impl RawCommand {
@@ -35,9 +38,9 @@ impl RawCommand {
 /// Reads `count` commands.
 ///
 /// Per command: `u8` int count (>= 1), that many `i32`, `u8` indent, `u8` string count, that many
-/// strings, `u8` terminator. Terminator 0 ends the command. Other terminator values (the
-/// community parser reports move routes after the "move event" command) are not supported yet
-/// and return an error, so they cannot be skipped silently.
+/// strings, `u8` terminator. Terminator 0 ends the command; 1 means a movement route follows
+/// (seen on code 201 in the editor's sample game). Any other value is an error, so unknown data
+/// cannot be skipped silently.
 pub(crate) fn read_commands(r: &mut Reader<'_>, count: usize) -> Result<Vec<RawCommand>> {
     // Smallest command: 1 + 4 + 1 + 1 + 1 bytes.
     let mut out = Vec::with_capacity(count.min(r.remaining() / 8));
@@ -68,18 +71,22 @@ fn read_command(r: &mut Reader<'_>) -> Result<RawCommand> {
         strings.push(r.string()?);
     }
     let term_offset = r.offset();
-    let terminator = r.u8()?;
-    if terminator != 0 {
-        return Err(FormatError::InvalidValue {
-            what: "command terminator (move route data not supported yet)",
-            offset: term_offset,
-            value: terminator.into(),
-        });
-    }
+    let route = match r.u8()? {
+        0 => None,
+        1 => Some(read_command_route(r)?),
+        other => {
+            return Err(FormatError::InvalidValue {
+                what: "command terminator",
+                offset: term_offset,
+                value: other.into(),
+            })
+        }
+    };
     Ok(RawCommand {
         ints,
         indent,
         strings,
+        route,
     })
 }
 

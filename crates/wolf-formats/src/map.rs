@@ -7,11 +7,12 @@
 use crate::command::{read_commands, RawCommand};
 use crate::error::{FormatError, Result};
 use crate::reader::Reader;
+use crate::route::{read_steps, MoveCommand};
 use crate::string::WolfString;
 
 const SIGNATURE: &[u8] = b"\0\0\0\0\0\0\0\0\0\0WOLFM\0\0\0\0\0";
 const EVENT_SIGNATURE: &[u8] = &[0x6F, 0x39, 0x30, 0x00];
-const PAGE_SIGNATURE: &[u8] = &[0x79, 0xFF, 0xFF, 0xFF, 0xFF];
+const PAGE_SIGNATURE: &[u8] = &[0x79];
 const PAGE_END: &[u8] = &[0x7A];
 const EVENT_END: &[u8] = &[0x70];
 const MAP_END: &[u8] = &[0x66];
@@ -71,6 +72,9 @@ pub struct MapEvent {
 /// One page of a map event.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct EventPage {
+    /// Tileset tile used as the event's graphic, or -1 for none (then `graphic` may name a
+    /// file). Verified in m1-routes (tile 6 chosen in the editor).
+    pub graphic_tile: i32,
     /// Graphic file (character chip), empty for none.
     pub graphic: WolfString,
     /// Graphic direction/row byte as stored (2 in m0-hello for "no graphic"). Not yet decoded.
@@ -97,8 +101,9 @@ pub struct EventPage {
     /// Option flags (community parser): 0x01 idle animation, 0x02 move animation, 0x04 fixed
     /// direction, 0x08 slip through, 0x10 above hero, 0x20 square hit box, 0x40 half step up.
     pub options: u8,
-    /// Byte after the options; 2 in m0-hello. Meaning unknown.
-    pub unknown1: u8,
+    /// Custom route options (m1-routes): 0x01 repeat, 0x02 skip if blocked. 2 (skip if
+    /// blocked) is the editor default. Bit meanings inferred from one fixture.
+    pub route_options: u8,
     /// Custom movement route (used when `move_type` is 1).
     pub move_route: Vec<MoveCommand>,
     /// The page's command list.
@@ -122,19 +127,6 @@ pub struct PageCondition {
     pub variable: i32,
     /// Value compared with.
     pub value: i32,
-}
-
-/// One step of a movement route.
-///
-/// Not yet present in any fixture: the layout (`u8` code, `u8` argument count, `i32` arguments,
-/// 2 trailing bytes) is inferred from the community parser's move table, where every code's high
-/// byte equals its argument count.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct MoveCommand {
-    /// Movement code, e.g. 0 = move down.
-    pub code: u8,
-    /// Arguments.
-    pub args: Vec<i32>,
 }
 
 /// Parses a `.mps` file.
@@ -215,6 +207,7 @@ fn read_event(r: &mut Reader<'_>) -> Result<MapEvent> {
 
 fn read_page(r: &mut Reader<'_>) -> Result<EventPage> {
     r.expect("event page signature", PAGE_SIGNATURE)?;
+    let graphic_tile = r.i32()?;
     let graphic = r.string()?;
     let graphic_direction = r.u8()?;
     let graphic_frame = r.u8()?;
@@ -238,13 +231,9 @@ fn read_page(r: &mut Reader<'_>) -> Result<EventPage> {
     let move_frequency = r.u8()?;
     let move_type = r.u8()?;
     let options = r.u8()?;
-    let unknown1 = r.u8()?;
+    let route_options = r.u8()?;
 
-    let move_count = r.count("move route length", 4)?;
-    let mut move_route = Vec::with_capacity(move_count);
-    for _ in 0..move_count {
-        move_route.push(read_move(r)?);
-    }
+    let move_route = read_steps(r)?;
     let command_count = r.count("command count", 8)?;
     let commands = read_commands(r, command_count)?;
     let unknown2 = r.u32()?;
@@ -254,6 +243,7 @@ fn read_page(r: &mut Reader<'_>) -> Result<EventPage> {
     r.expect("event page end marker", PAGE_END)?;
 
     Ok(EventPage {
+        graphic_tile,
         graphic,
         graphic_direction,
         graphic_frame,
@@ -266,7 +256,7 @@ fn read_page(r: &mut Reader<'_>) -> Result<EventPage> {
         move_frequency,
         move_type,
         options,
-        unknown1,
+        route_options,
         move_route,
         commands,
         unknown2,
@@ -274,17 +264,6 @@ fn read_page(r: &mut Reader<'_>) -> Result<EventPage> {
         range_x,
         range_y,
     })
-}
-
-fn read_move(r: &mut Reader<'_>) -> Result<MoveCommand> {
-    let code = r.u8()?;
-    let arg_count = r.u8()? as usize;
-    let mut args = Vec::with_capacity(arg_count);
-    for _ in 0..arg_count {
-        args.push(r.i32()?);
-    }
-    r.bytes(2)?; // trailer, value not yet observed
-    Ok(MoveCommand { code, args })
 }
 
 #[cfg(test)]

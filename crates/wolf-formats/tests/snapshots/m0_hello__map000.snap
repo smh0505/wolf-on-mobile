@@ -10,6 +10,7 @@ MapEvent {
     unknown1: 0,
     pages: [
         EventPage {
+            graphic_tile: -1,
             graphic: "",
             graphic_direction: 2,
             graphic_frame: 1,
@@ -43,7 +44,7 @@ MapEvent {
             move_frequency: 3,
             move_type: 0,
             options: 35,
-            unknown1: 2,
+            route_options: 2,
             move_route: [],
             commands: [
                 RawCommand {
@@ -54,6 +55,7 @@ MapEvent {
                     strings: [
                         "Hello, Wolf! こんにちは",
                     ],
+                    route: None,
                 },
                 RawCommand {
                     ints: [
@@ -63,6 +65,7 @@ MapEvent {
                     ],
                     indent: 0,
                     strings: [],
+                    route: None,
                 },
                 RawCommand {
                     ints: [
@@ -70,6 +73,7 @@ MapEvent {
                     ],
                     indent: 0,
                     strings: [],
+                    route: None,
                 },
             ],
             unknown2: 3,
