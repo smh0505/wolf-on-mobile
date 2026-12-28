@@ -54,3 +54,62 @@ fn map000() {
 
     insta::assert_debug_snapshot!(event);
 }
+
+fn decode(s: &wolf_formats::WolfString) -> String {
+    s.decode(Encoding::ShiftJis).text.into_owned()
+}
+
+#[test]
+fn empty_user_and_variable_databases() {
+    for name in ["DataBase", "CDataBase"] {
+        let project = wolf_formats::parse_database_project(&fixture(&format!(
+            "Data/BasicData/{name}.project"
+        )))
+        .unwrap();
+        let data =
+            wolf_formats::parse_database_data(&fixture(&format!("Data/BasicData/{name}.dat")))
+                .unwrap();
+        // The author deleted every default type except one, then all its fields.
+        assert_eq!(project.types.len(), 1, "{name}");
+        let t = &project.types[0];
+        assert!(t.name.is_empty() && t.fields.is_empty(), "{name}");
+        assert_eq!(t.data_names.len(), 1, "{name}");
+        assert_eq!(t.field_flags.len(), 100, "{name}");
+
+        assert_eq!(data.version_byte, 0xC1);
+        assert_eq!(data.tables.len(), 1);
+        assert_eq!(data.tables[0].unknown, -2);
+        assert!(data.tables[0].fields.is_empty());
+        assert_eq!(data.tables[0].rows, [Vec::new()]);
+    }
+}
+
+#[test]
+fn system_database() {
+    use wolf_formats::FieldValue;
+    let project =
+        wolf_formats::parse_database_project(&fixture("Data/BasicData/SysDatabase.project"))
+            .unwrap();
+    let data =
+        wolf_formats::parse_database_data(&fixture("Data/BasicData/SysDatabase.dat")).unwrap();
+    assert_eq!(project.types.len(), 28);
+    assert_eq!(data.tables.len(), 28);
+    for (t, table) in project.types.iter().zip(&data.tables) {
+        assert_eq!(t.fields.len(), table.fields.len());
+        assert_eq!(t.data_names.len(), table.rows.len());
+    }
+
+    let str_at = |ty: usize, row: usize, col: usize| match &data.tables[ty].rows[row][col] {
+        FieldValue::Str(s) => decode(s),
+        other => panic!("not a string: {other:?}"),
+    };
+    // Type 0: map settings, row 0 = the start map.
+    assert_eq!(decode(&project.types[0].name), "マップ設定");
+    assert_eq!(str_at(0, 0, 0), "MapData/Map000.mps");
+    // Type 10: window graphics (see NOTES.md, "System graphics").
+    assert_eq!(str_at(10, 0, 0), "SystemGraphic/Text_Pause.png");
+    assert_eq!(str_at(10, 1, 0), "SystemGraphic/WindowBase.png");
+    assert_eq!(str_at(10, 2, 0), "SystemGraphic/CursorBase.png");
+    // Type 8, row 2: the template's dangling hero graphic, kept on purpose.
+    assert_eq!(str_at(8, 2, 0), "CharaChip\\tesT.png");
+}

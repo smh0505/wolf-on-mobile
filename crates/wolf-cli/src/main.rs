@@ -20,7 +20,7 @@ struct Cli {
 
 #[derive(Debug, Subcommand)]
 enum Command {
-    /// Print a data file as JSON (supported so far: .mps maps).
+    /// Print a data file as JSON (supported so far: .mps maps, database .project/.dat).
     Dump {
         /// Path to the data file.
         file: PathBuf,

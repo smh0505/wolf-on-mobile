@@ -15,7 +15,20 @@ pub(crate) fn dump_file(path: &Path, encoding: Encoding, tiles: bool) -> anyhow:
         .extension()
         .and_then(|e| e.to_str())
         .map(str::to_ascii_lowercase);
+    let stem = path
+        .file_stem()
+        .and_then(|e| e.to_str())
+        .map(str::to_ascii_lowercase)
+        .unwrap_or_default();
+    let parse_ctx = || format!("parsing {}", path.display());
     let mut value = match ext.as_deref() {
+        Some("project") => serde_json::to_value(
+            wolf_formats::parse_database_project(&data).with_context(parse_ctx)?,
+        )?,
+        // DataBase.dat, CDataBase.dat, SysDatabase.dat (not Game.dat, CommonEvent.dat, ...).
+        Some("dat") if stem.contains("database") => {
+            serde_json::to_value(wolf_formats::parse_database_data(&data).with_context(parse_ctx)?)?
+        }
         Some("mps") => {
             let map = wolf_formats::parse_map(&data)
                 .with_context(|| format!("parsing {}", path.display()))?;
@@ -28,7 +41,7 @@ pub(crate) fn dump_file(path: &Path, encoding: Encoding, tiles: bool) -> anyhow:
             v
         }
         _ => bail!(
-            "{}: unsupported file type (supported so far: .mps)",
+            "{}: unsupported file type (supported so far: .mps, *.project, *DataBase.dat)",
             path.display()
         ),
     };

@@ -9,33 +9,32 @@ Community references for these formats: [formats/references.md](formats/referenc
 
 - Done and pushed: map parser (`.mps`), Shift-JIS / CP949 / Windows-1252 decoding,
   `wolf-cli dump` and `commands`, fixtures `m0-hello` and `m1-routes`.
-- Done, not committed (waiting for `m1-database`): database parser (`.project` / `.dat`), its
-  tests, `wolf-cli dump` for databases, `formats/database.md`.
+- Done: database parser (`.project` / `.dat`) with `wolf-cli dump` support and
+  [formats/database.md](formats/database.md); fixture `m1-database`.
 
 ## Tasks
 
-1. Commit the database parser once `m1-database` exists.
-2. Parsers for the remaining files, each with a format doc:
+1. Parsers for the remaining files, each with a format doc:
    - `CommonEvent.dat`: signature differs from the databases (`…46 43 00 8F` instead of
      `…46 4D 00`); probably reuses the command-list reader.
    - `TileSetData.dat`: tileset images, autotiles, passability, tags.
    - `MapTree.dat` and `MapTreeOpenStatus.dat`: map hierarchy and editor folder state.
    - `Game.dat`: title, fonts, settings. Most of the file is scrambled and re-scrambled on every
      save; needs its own investigation (see open questions).
-3. Typed command model: an enum with `Command::Unknown { code, ints, strings }` as fallback;
+2. Typed command model: an enum with `Command::Unknown { code, ints, strings }` as fallback;
    names and argument layouts for the 27 sample-game codes still shown as `?`.
-4. 3.x detection: recognise data written by 3.x and return a clear "unsupported version" error.
-5. `wolf-cli`:
+3. 3.x detection: recognise data written by 3.x and return a clear "unsupported version" error.
+4. `wolf-cli`:
    - `dump` for every file type;
    - `commands` also counts `CommonEvent.dat`;
    - report `Unknown` codes once the typed model exists.
-6. Tests:
+5. Tests:
    - snapshot tests for each file type;
    - fuzz targets for each parser (`cargo fuzz`, nightly);
    - extend the local sample-game test to all files.
-7. M1 exit check: `wolf-cli` parses every file of the sample game, with zero `Unknown` commands
+6. M1 exit check: `wolf-cli` parses every file of the sample game, with zero `Unknown` commands
    except a documented deferred list.
-8. Housekeeping (local only):
+7. Housekeeping (local only):
    - delete the SHA-1 backups, the `pre-sign-backup` branch and editor crash dumps;
    - optionally, an allowed-signers file so `git log` checks signatures locally.
 
@@ -60,13 +59,13 @@ Community references for these formats: [formats/references.md](formats/referenc
 - Variable-reference scheme: `2000000+n` is a normal variable; what are `1000000+n`, self
   variables, database references?
 
-### Databases (`formats/database.md`, not yet committed)
+### Databases ([formats/database.md](formats/database.md))
 
-- The 100-byte field flag block and each field's 5-byte record (likely field type and display
-  settings).
-- Meaning of each field's string and int arguments.
-- Each table's `-2` and data-ID setting values (0, 1, 2, 20002–20004, 30000).
-- Version byte `C1` in 3.x.
+- Each field's 5-byte record (always `01 00 00 00 00` so far).
+- DB reference codes `0`, `1`, `3` (`2` = variable DB) and its third int argument; the
+  file-load int argument with "skip folder name" ticked (`0` when unticked).
+- Data-ID settings `2` and `30000`; `20000 + t` for DBs other than the user DB.
+- Each table's `-2`; version byte `C1` in 3.x.
 
 ### `Game.dat`
 
@@ -87,7 +86,7 @@ Community references for these formats: [formats/references.md](formats/referenc
 
 | Fixture | Contents | Covers |
 |---|---|---|
-| **m1-database** (next) | User DB `items` (name, price, memo, kind as choice list; 3 rows; a non-zero default); variable DB `party` (2 rows); a type whose data IDs come from `items` | DB values, flag block, field records and arguments, data-ID setting |
+| ~~m1-database~~ (done) | User DB `items` (name, price, memo, kind as choice list; 3 rows; a non-zero default); variable DB `party` (2 rows); a type whose data IDs come from `items` | DB values, flag block, field records and arguments, data-ID setting |
 | m1-common-events | 2–3 common events with input arguments and a return value, called from a map event | `CommonEvent.dat`, call commands (210…) |
 | m1-commands-vars | Variable operations (each operator), conditions (number and string, each comparison), choices, self variables, DB read/write | 102, 111, 112, 121–123, condition-operator table, variable-reference scheme |
 | m1-commands-flow | Loop, break, labels and jumps, wait, erase event, comments | 170–180 and others, erase event's `-2` |
@@ -98,4 +97,6 @@ Community references for these formats: [formats/references.md](formats/referenc
 | m1-hello-ko / m1-hello-en | m0-hello with Korean or English text | CP949 / Windows-1252 (needs those editor editions) |
 | 3.x sample | Any file written by the 3.x editor (authored by us, or local only) | 3.x detection (needs the 3.x editor) |
 
-`m1-database` is next; after it, `m1-common-events` and `m1-commands-vars` unlock the most work.
+Next: `m1-common-events` and `m1-commands-vars` unlock the most work. A small follow-up to
+`m1-database` (DB references to the user and system DB, the "skip folder name" checkbox, the
+other data-ID options) would close the remaining database questions.

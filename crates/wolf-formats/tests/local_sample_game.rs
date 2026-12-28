@@ -38,3 +38,23 @@ fn all_maps_parse() {
     }
     assert!(parsed > 0, "no .mps files in {}", dir.display());
 }
+
+#[test]
+fn databases_parse_and_match() {
+    let Some(data) = sample_data() else { return };
+    for name in ["DataBase", "CDataBase", "SysDatabase"] {
+        let read = |ext: &str| {
+            let path = data.join("BasicData").join(format!("{name}.{ext}"));
+            std::fs::read(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()))
+        };
+        let project = wolf_formats::parse_database_project(&read("project"))
+            .unwrap_or_else(|e| panic!("{name}.project: {e}"));
+        let values = wolf_formats::parse_database_data(&read("dat"))
+            .unwrap_or_else(|e| panic!("{name}.dat: {e}"));
+        assert_eq!(project.types.len(), values.tables.len(), "{name}");
+        for (i, (t, table)) in project.types.iter().zip(&values.tables).enumerate() {
+            assert_eq!(t.fields.len(), table.fields.len(), "{name} type {i}");
+            assert_eq!(t.data_names.len(), table.rows.len(), "{name} type {i}");
+        }
+    }
+}
