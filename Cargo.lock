@@ -3356,7 +3356,7 @@ dependencies = [
 
 [[package]]
 name = "wolf-android"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "android-activity",
  "android_logger",
@@ -3369,7 +3369,7 @@ dependencies = [
 
 [[package]]
 name = "wolf-archive"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "log",
  "proptest",
@@ -3379,7 +3379,7 @@ dependencies = [
 
 [[package]]
 name = "wolf-audio"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "cpal",
  "log",
@@ -3390,7 +3390,7 @@ dependencies = [
 
 [[package]]
 name = "wolf-cli"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "anyhow",
  "clap",
@@ -3403,7 +3403,7 @@ dependencies = [
 
 [[package]]
 name = "wolf-desktop"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "anyhow",
  "env_logger",
@@ -3414,7 +3414,7 @@ dependencies = [
 
 [[package]]
 name = "wolf-formats"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "insta",
  "log",
@@ -3425,7 +3425,7 @@ dependencies = [
 
 [[package]]
 name = "wolf-render"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "bytemuck",
  "fontdue",
@@ -3438,7 +3438,7 @@ dependencies = [
 
 [[package]]
 name = "wolf-runtime"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "log",
  "serde",
@@ -3453,7 +3453,7 @@ dependencies = [
 
 [[package]]
 name = "wolf-text"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "encoding_rs",
  "insta",
@@ -3463,7 +3463,7 @@ dependencies = [
 
 [[package]]
 name = "wolf-vm"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "insta",
  "log",
