@@ -1,0 +1,81 @@
+---
+source: crates/wolf-formats/tests/m0_hello.rs
+expression: event
+---
+MapEvent {
+    id: 0,
+    name: "",
+    x: 10,
+    y: 7,
+    unknown1: 0,
+    pages: [
+        EventPage {
+            graphic: "",
+            graphic_direction: 2,
+            graphic_frame: 1,
+            opacity: 255,
+            blend: 0,
+            trigger: 1,
+            conditions: [
+                PageCondition {
+                    operator: 32,
+                    variable: 1000000,
+                    value: 0,
+                },
+                PageCondition {
+                    operator: 32,
+                    variable: 1000000,
+                    value: 0,
+                },
+                PageCondition {
+                    operator: 32,
+                    variable: 1000000,
+                    value: 0,
+                },
+                PageCondition {
+                    operator: 32,
+                    variable: 1000000,
+                    value: 0,
+                },
+            ],
+            animation_speed: 3,
+            move_speed: 3,
+            move_frequency: 3,
+            move_type: 0,
+            options: 35,
+            unknown1: 2,
+            move_route: [],
+            commands: [
+                RawCommand {
+                    ints: [
+                        101,
+                    ],
+                    indent: 0,
+                    strings: [
+                        "Hello, Wolf! こんにちは",
+                    ],
+                },
+                RawCommand {
+                    ints: [
+                        173,
+                        -2,
+                        0,
+                    ],
+                    indent: 0,
+                    strings: [],
+                },
+                RawCommand {
+                    ints: [
+                        0,
+                    ],
+                    indent: 0,
+                    strings: [],
+                },
+            ],
+            unknown2: 3,
+            shadow: 0,
+            range_x: 0,
+            range_y: 0,
+        },
+    ],
+}

@@ -11,10 +11,12 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+wolf-text.workspace = true
 thiserror.workspace = true
 log.workspace = true
 serde.workspace = true
 
 [dev-dependencies]
+wolf-text.workspace = true
 insta.workspace = true
 proptest.workspace = true
