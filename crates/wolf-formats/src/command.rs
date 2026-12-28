@@ -43,6 +43,8 @@ pub fn known_command_name(code: i32) -> Option<&'static str> {
         101 => "show message",
         121 => "set variable",
         201 => "move event",
+        210 => "call common event",
+        300 => "call common event by name",
         _ => return None,
     })
 }

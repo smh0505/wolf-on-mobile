@@ -46,7 +46,7 @@ impl Report {
             .count();
         writeln!(
             out,
-            "\n{} map file(s) parsed, {} failed; {total} commands, {} distinct codes, {unnamed} not yet verified",
+            "\n{} file(s) parsed, {} failed; {total} commands, {} distinct codes, {unnamed} not yet verified",
             self.parsed.len(),
             self.failures.len(),
             self.codes.len(),
@@ -64,7 +64,7 @@ impl Report {
     }
 }
 
-/// Scans every `.mps` file under the game's `Data/MapData`.
+/// Scans every `.mps` file under the game's `Data/MapData` and `Data/BasicData/CommonEvent.dat`.
 pub(crate) fn scan_game(game_dir: &Path) -> anyhow::Result<Report> {
     let data = find_child(game_dir, "Data").unwrap_or_else(|| game_dir.to_path_buf());
     let map_dir = find_child(&data, "MapData")
@@ -92,7 +92,33 @@ pub(crate) fn scan_game(game_dir: &Path) -> anyhow::Result<Report> {
             Err(e) => report.failures.push((path, e)),
         }
     }
+
+    if let Some(path) =
+        find_child(&data, "BasicData").and_then(|d| find_file(&d, "CommonEvent.dat"))
+    {
+        let parsed = std::fs::read(&path)
+            .map_err(|e| e.to_string())
+            .and_then(|d| wolf_formats::parse_common_events(&d).map_err(|e| e.to_string()));
+        match parsed {
+            Ok(file) => {
+                for event in &file.events {
+                    report.add(&event.commands);
+                }
+                report.parsed.push(path);
+            }
+            Err(e) => report.failures.push((path, e)),
+        }
+    }
     Ok(report)
+}
+
+/// Finds a file in `dir` by name, ignoring case.
+fn find_file(dir: &Path, name: &str) -> Option<PathBuf> {
+    std::fs::read_dir(dir)
+        .ok()?
+        .filter_map(Result::ok)
+        .find(|e| e.file_name().to_string_lossy().eq_ignore_ascii_case(name) && e.path().is_file())
+        .map(|e| e.path())
 }
 
 /// Finds a direct child folder by name, ignoring case (game folders come from Windows).
@@ -112,17 +138,19 @@ mod tests {
     fn m1_routes_histogram() {
         let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/fixtures/m1-routes");
         let report = scan_game(&dir).unwrap();
-        assert_eq!(report.parsed.len(), 1);
+        // Map000.mps and CommonEvent.dat.
+        assert_eq!(report.parsed.len(), 2);
         assert!(report.failures.is_empty());
         let codes: Vec<(i32, usize)> = report.codes.into_iter().collect();
-        // m0's message + erase + end, tile event end, move + variable + end, two pages.
-        assert_eq!(codes, [(0, 5), (101, 3), (121, 1), (173, 1), (201, 1)]);
+        // Map: m0's message + erase + end, tile event end, move + variable + end, two pages
+        // (5 ends); CommonEvent.dat: 11 empty common events, one end each.
+        assert_eq!(codes, [(0, 16), (101, 3), (121, 1), (173, 1), (201, 1)]);
     }
 
     #[test]
     fn accepts_data_folder_directly() {
         let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/fixtures/m0-hello/Data");
-        assert_eq!(scan_game(&dir).unwrap().parsed.len(), 1);
+        assert_eq!(scan_game(&dir).unwrap().parsed.len(), 2);
     }
 
     #[test]
@@ -134,7 +162,7 @@ mod tests {
         assert!(text.contains("   101       1  show message"));
         assert!(text.contains("   173       1  ?"));
         assert!(text.contains(
-            "1 map file(s) parsed, 0 failed; 3 commands, 3 distinct codes, 1 not yet verified"
+            "2 file(s) parsed, 0 failed; 14 commands, 3 distinct codes, 1 not yet verified"
         ));
     }
 }

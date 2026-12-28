@@ -25,7 +25,10 @@ pub(crate) fn dump_file(path: &Path, encoding: Encoding, tiles: bool) -> anyhow:
         Some("project") => serde_json::to_value(
             wolf_formats::parse_database_project(&data).with_context(parse_ctx)?,
         )?,
-        // DataBase.dat, CDataBase.dat, SysDatabase.dat (not Game.dat, CommonEvent.dat, ...).
+        Some("dat") if stem == "commonevent" => serde_json::to_value(
+            wolf_formats::parse_common_events(&data).with_context(parse_ctx)?,
+        )?,
+        // DataBase.dat, CDataBase.dat, SysDatabase.dat (not Game.dat, TileSetData.dat, ...).
         Some("dat") if stem.contains("database") => {
             serde_json::to_value(wolf_formats::parse_database_data(&data).with_context(parse_ctx)?)?
         }
@@ -41,7 +44,7 @@ pub(crate) fn dump_file(path: &Path, encoding: Encoding, tiles: bool) -> anyhow:
             v
         }
         _ => bail!(
-            "{}: unsupported file type (supported so far: .mps, *.project, *DataBase.dat)",
+            "{}: unsupported file type (supported so far: .mps, *.project, *DataBase.dat, CommonEvent.dat)",
             path.display()
         ),
     };

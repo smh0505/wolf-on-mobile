@@ -8,6 +8,7 @@
 //! [`wolf_text::Encoding`]. Parsers never panic on malformed input; they return [`FormatError`].
 
 mod command;
+mod common_event;
 mod database;
 mod error;
 mod map;
@@ -16,6 +17,9 @@ mod route;
 mod string;
 
 pub use command::{known_command_name, RawCommand};
+pub use common_event::{
+    parse_common_events, CommonEvent, CommonEvents, COMMON_SELF_VARIABLE_COUNT,
+};
 pub use database::{
     parse_database_data, parse_database_project, DatabaseData, DatabaseProject, FieldKind,
     FieldSchema, FieldValue, SpecialSetting, TableData, TypeSchema,

@@ -20,7 +20,7 @@ struct Cli {
 
 #[derive(Debug, Subcommand)]
 enum Command {
-    /// Print a data file as JSON (supported so far: .mps maps, database .project/.dat).
+    /// Print a data file as JSON (supported so far: .mps maps, database .project/.dat, CommonEvent.dat).
     Dump {
         /// Path to the data file.
         file: PathBuf,
@@ -31,7 +31,7 @@ enum Command {
         #[arg(long)]
         tiles: bool,
     },
-    /// Histogram of event command codes used by a game's maps.
+    /// Histogram of event command codes used by a game's maps and common events.
     Commands {
         /// Path to the game folder (the folder containing `Data`, or `Data` itself).
         game_dir: PathBuf,

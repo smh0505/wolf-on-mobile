@@ -58,3 +58,25 @@ fn databases_parse_and_match() {
         }
     }
 }
+
+#[test]
+fn common_events_parse() {
+    let Some(data) = sample_data() else { return };
+    let path = data.join("BasicData").join("CommonEvent.dat");
+    let bytes = std::fs::read(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+    let file = wolf_formats::parse_common_events(&bytes)
+        .unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+    let commands: usize = file.events.iter().map(|e| e.commands.len()).sum();
+    eprintln!(
+        "CommonEvent.dat: {} common events, {commands} commands",
+        file.events.len()
+    );
+    for (i, e) in file.events.iter().enumerate() {
+        assert_eq!(e.id as usize, i);
+        assert_eq!(
+            e.commands.last().map(|c| c.code()),
+            Some(0),
+            "common event {i}"
+        );
+    }
+}

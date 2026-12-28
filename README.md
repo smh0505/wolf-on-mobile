@@ -30,7 +30,7 @@ See [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) for the full list.
 
 | Part | Language | Role |
 |---|---|---|
-| `crates/wolf-formats` | Rust | Parsers for `.mps` maps and databases (`.project`/`.dat`); `Game.dat` and others to come |
+| `crates/wolf-formats` | Rust | Parsers for `.mps` maps, databases (`.project`/`.dat`) and common events; `Game.dat` and others to come |
 | `crates/wolf-archive` | Rust | `.wolf` archive reading, virtual file system |
 | `crates/wolf-text` | Rust | Text decoding (Shift-JIS, CP949, Windows-1252); control codes and layout to come |
 | `crates/wolf-vm` | Rust | Event interpreter and game state (headless, deterministic) |

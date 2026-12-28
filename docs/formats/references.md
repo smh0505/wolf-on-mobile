@@ -14,15 +14,17 @@ Open-source projects that describe WOLF RPG Editor formats or behavior. Checked 
   Treat their claims as hypotheses; our fixtures are the source of truth.
 - **No key cracking (hard rule 5).** Decryption tools also contain Pro-key recovery. Read only
   the plain archive format; skip any key search, brute force or key extraction code.
+- **No disassembly-derived sources.** A project that cites addresses, offsets or names from the
+  official binaries learned from disassembly; it moves to the "not usable" list.
 
 ## Format descriptions and parser libraries
 
 | Project | License | Language | Covers | Notes |
 |---|---|---|---|---|
-| [djytw/wolf-rpg-formats](https://github.com/djytw/wolf-rpg-formats) | MIT | Kaitai Struct | `.mps`, routes, event commands, `CommonEvent.dat`, database `.project` (new and old) and `.dat`, `Game.dat` (incl. its scrambling), `TileSetData.dat` | Declarative specs for 2.2x / 3.0x / 3.3x. Best first stop for every remaining file. Last update 2024. |
-| [kameske/WodiLib](https://github.com/kameske/WodiLib) | MIT | C# | Practically every editor file, typed event commands | Mature (since 2019, v2.3.1, active). Best reference for command names, argument layouts and the variable-reference scheme. Japanese docs at <https://kameske.github.io/WodiLib/>. |
+| [djytw/wolf-rpg-formats](https://github.com/djytw/wolf-rpg-formats) | MIT | Kaitai Struct | `.mps`, routes, event commands, `CommonEvent.dat`, database `.project` (new and old) and `.dat`, `Game.dat` (incl. its scrambling), `TileSetData.dat` | Declarative specs for 2.2x / 3.0x / 3.3x. Best first stop for every remaining file. Last update 2024. Used for [common-event.md](common-event.md). |
+| [kameske/WodiLib](https://github.com/kameske/WodiLib) | MIT | C# | Practically every editor file, typed event commands; versions 1.20–2.24 | Mature (since 2019, v2.3.1, active). Best reference for command names, argument layouts, the variable-reference scheme and differences between editor versions. Japanese docs at <https://kameske.github.io/WodiLib/>. |
 | [G1org1owo/wolfrpg-map-parser](https://github.com/G1org1owo/wolfrpg-map-parser) | MIT | Rust | `.mps`, databases, common events, `Game.dat`, tilesets | Already used for maps and databases; known mistakes listed in [mps.md](mps.md). |
-| [RPG-Maker-Translation-Tools/fenriir](https://github.com/RPG-Maker-Translation-Tools/fenriir) | WTFPL | Rust | Archives, databases, `Game.dat`, round-trip writing | Claims byte-exact round trips on about a hundred games up to 3.5. Young (2026). |
+| [RPG-Maker-Translation-Tools/fenriir](https://github.com/RPG-Maker-Translation-Tools/fenriir) | WTFPL | Rust | Archives, databases, `Game.dat`, round-trip writing | Claims byte-exact round trips on about a hundred games up to 3.5. Young (2026). **Contains Pro protection-key recovery (`pro::protection_key`, `find_k_in_file`): never read those modules (hard rule 5).** |
 | [Sinflower/WolfTL](https://github.com/Sinflower/WolfTL) | MIT | C++ | Text extraction from maps, common events, databases, `Game.dat` | Translation tool; parsers for every text-bearing file. |
 | [BlueM2ST/WolfText](https://github.com/BlueM2ST/WolfText) | MIT | Python | Map text | Small. |
 | [KCFindstr/rewolf-trans](https://github.com/KCFindstr/rewolf-trans) | MIT | TypeScript | Text in maps, common events, databases | Inactive since 2022. |
@@ -51,8 +53,15 @@ own fixture showing it.
 | Project | License | Language | Notes |
 |---|---|---|---|
 | [Mysterken/EasyWolf](https://github.com/Mysterken/EasyWolf) | MIT OR Apache-2.0 | Rust | Ships Windows, macOS, Linux, web and **Android** builds; first release December 2026. Describes itself as clean-room. |
-| [retrom-project/wolf-web](https://github.com/retrom-project/wolf-web) | MPL-2.0 | Rust | Browser runtime for 2.x and 3.x (incl. LZ4 3.x data). `THIRD_PARTY_NOTICES.md` lists its algorithm provenance. |
 | [mea1224/wolf-rs](https://github.com/mea1224/wolf-rs) | MPL-2.0 | Rust | Experimental engine for one game; archived. |
+
+## Not usable: knowledge from disassembly
+
+[retrom-project/wolf-web](https://github.com/retrom-project/wolf-web) (MPL-2.0, Rust browser
+runtime for 2.x and 3.x). Its `docs/compatibility.md` cites code addresses and structure offsets
+of the official runtime (`GamePro.exe` address ranges, `CSystem+0x…` fields), so at least part of
+its knowledge comes from disassembling `Game.exe`. Do not read its code or docs (hard rule 4).
+Checked 2026-12-28.
 
 ## Not usable (no license)
 

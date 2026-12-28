@@ -59,7 +59,7 @@ Verified with m1-database; the sample game uses only these four values.
 |---|---|---|---|
 | `0` | none | `[]` | `[]` |
 | `1` | file load (ファイル読み込み) | `[folder]`, e.g. `Picture` | `[0]` with the "skip folder name on save" checkbox unticked; ticked value not yet observed |
-| `2` | DB reference (DBの指定) | `[]` | `[db, type, ?]`. `db` = `2` for the variable DB (verified); `0`, `1`, `3` also occur in the sample game (`1` most often), not yet mapped. Third value `0` or `1`, unknown |
+| `2` | DB reference (DBの指定) | `[]` | `[db, type, options]`. `db` = `2` for the variable DB (verified); reference (wolf-rpg-formats): `0` system, `1` user. `3` also occurs in the sample game, unknown. Third value: reference says `1` = the extra `-1`..`-3` options are added |
 | `3` | manual choices (選択肢を手動生成) | choice labels | choice values, same order |
 
 The parser rejects a per-field count that differs from the field count, so a misread is
@@ -90,7 +90,8 @@ With data-ID setting `1` the editor shows the first string field as row names, b
 ## Open questions
 
 - The per-field 5-byte record (constant so far).
-- DB reference codes `0`, `1`, `3` and the third int argument; the file-load int argument with the checkbox ticked.
+- DB reference codes `0`, `1` (reference: system, user) and `3`; the third int argument
+  (reference: extra `-1`..`-3` options); the file-load int argument with the checkbox ticked.
 - Data-ID settings `2` and `30000`, and `20000 + t` for a DB other than the user DB.
 - The `-2` per table.
 - What 3.x writes in the version byte.

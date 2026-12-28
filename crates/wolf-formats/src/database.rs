@@ -69,8 +69,9 @@ pub enum SpecialSetting {
     /// `1`: file load (ファイル読み込み). String args: `[folder]`; int args: `[option]`,
     /// `0` with "skip folder name on save" unticked (ticked value not yet observed).
     FileLoad,
-    /// `2`: DB reference (DBの指定). Int args: `[db, type, ?]`; `db` 2 = variable DB, other DB
-    /// codes and the third value not yet confirmed.
+    /// `2`: DB reference (DBの指定). Int args: `[db, type, options]`; `db` 2 = variable DB
+    /// (verified), `0` system and `1` user per the community reference. Third value: `1` adds
+    /// the `-1`..`-3` options (reference, not yet verified).
     DbReference,
     /// `3`: manual choices (選択肢を手動生成). String args: labels; int args: their values.
     Choices,
