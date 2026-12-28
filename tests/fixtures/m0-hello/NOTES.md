@@ -44,11 +44,37 @@ Observed in the raw files, not yet confirmed by a parser (fix this table when M1
 - The game does not start if the `.project` files are removed (error reading `SysDatabase.dat`),
   so the runtime reads `SysDatabase.project` as well. Whether `DataBase.project` and
   `CDataBase.project` are also required was not tested.
-- The message appears without the base system. Whether its window frame comes from
-  `WindowBase.png` was not checked yet.
-- `Text_Pause.png`: a first version with 5 frames of 18 px jumped visibly. The editor's default
-  image looks like 6 frames of 15 px; the current image uses 6 identical 15 px frames.
-  **To verify:** if the icon now stays still, record "6 frames x 15 px" here as confirmed.
+- The message is drawn as plain text over the map, **without a window frame**
+  (`reference.png`), so the basic message command does not use `WindowBase.png`. Matches the
+  manual: message windows are built with common events in the base system.
+- Screen: 640x480 client area showing all 20 x 15 tiles at 32 px, i.e. 16 px tiles drawn at 2x.
+  Text starts at the left edge around y = 300; the key-wait marker is at the bottom center.
+- The packed build (only `Data.wolf`, no `Data/` folder) starts and shows the same screen.
+- `Text_Pause.png` (key-wait marker at the end of a message) is an animation of frames stacked
+  vertically, cut into **15 px high frames** (confirmed 2026-12-28):
+  - A first image with triangles spaced 18 px apart, each shifted 2 px, jumped visibly, so the
+    runtime does cycle through frames.
+  - The current image, 6 identical frames 15 px apart, stays still, so the cut is every 15 px.
+  - Frame count 6 (90 / 15) is inferred, not separately confirmed.
+  - The default image's bounce comes from the drawing itself: its sprites sit at different
+    offsets within their 15 px frames. The runtime only swaps frames; it adds no motion.
+
+## Packed data (`archived/`)
+
+- `archived/Data.wolf`: the whole `Data/` packed by the editor's game-data encryption into one
+  archive, standard edition, no Pro key. 37,894 bytes; the unpacked `Data/` is 59,274 bytes.
+- The file begins with `44 58 08 00` (`DX`, then 8): a DXLib archive header, version 8
+  (observed, not yet parsed).
+- Packing rewrote `Game.dat`: a length-prefixed string right after `0000-0000` changed from
+  10 bytes to a 31-byte ASCII string starting `WLFRPrO!`. Likely archive-related; the committed
+  `Game.dat` is the one written at packing time, so `Data/` and `archived/` match.
+- The archive's contents have not been listed yet; confirm with the M1 archive reader that it
+  holds only the files in `Data/`.
+
+## Reference screenshot
+
+`reference.png`: the packed build's client area (640x480), captured about 3 s after start with
+`PrintWindow`, message and key-wait marker visible.
 
 ## Regenerating images
 
@@ -57,8 +83,3 @@ uv run --no-project --with pillow tests/fixtures/m0-hello/generate_assets.py tes
 ```
 
 Output is deterministic; the committed PNGs equal the script's output.
-
-## To do
-
-- `archived/`: pack the game with the editor's encryption (no Pro key) and add the `.wolf` files.
-- `reference.png`: screenshot of the PC runtime showing the message (native resolution, no frame).
