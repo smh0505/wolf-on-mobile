@@ -55,7 +55,7 @@ Priority: **P0** = required for first public beta, **P1** = required for 1.0, **
 | F-2 | Read `.wolf` archives (standard encryption used by the editor for released games), including per-folder archives (`BasicData.wolf`, `MapData.wolf`, `Picture.wolf`, …) and single `Data.wolf`. | P0 |
 | F-3 | Support Wolf RPG Editor 2.x (2.10 – 2.2x) data format. | P0 |
 | F-4 | Support Wolf RPG Editor 3.x data format, including the UTF-8 variant. | P2 (post-1.0) |
-| F-5 | Text decoding: Shift-JIS (CP932), with per-game override. UTF-8 (3.x) post-1.0. | P0 |
+| F-5 | Text decoding per editor edition: Shift-JIS (CP932, Japanese), CP949 (Korean) and Windows-1252 (English), both to be verified with fixtures, with per-game override. UTF-8 (3.x) post-1.0. | P0 |
 | F-6 | Case-insensitive, backslash-tolerant asset path resolution (Windows-authored games on a case-sensitive FS). Archive contents take precedence per editor rules; loose files override when the editor would. | P0 |
 | F-7 | Pro-edition protected archives: supported **only with a key the user supplies** (per-game setting). We do not ship key-cracking. See §7. | P1 |
 

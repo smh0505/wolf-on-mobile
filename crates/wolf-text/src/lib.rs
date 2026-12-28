@@ -6,14 +6,24 @@ use std::borrow::Cow;
 
 /// Character encoding of strings stored in a game's data files.
 ///
-/// WOLF RPG Editor 2.x writes all strings in Shift-JIS (Windows code page 932). 3.x can also
-/// write UTF-8; that variant is listed so the type stays open, but 3.x data is rejected before
-/// any string is decoded (milestone M1, "2.x only until 1.0").
+/// Files do not record their encoding; it follows the Windows code page of the editor edition
+/// that wrote them. The original (Japanese) 2.x editor writes Shift-JIS (code page 932,
+/// verified with m0-hello). The Korean edition is expected to write CP949 and the English edition
+/// Windows-1252; both still need a fixture. 3.x can also write UTF-8; that variant keeps the type
+/// open, but 3.x data is rejected before any string is decoded (milestone M1, "2.x only until
+/// 1.0").
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 pub enum Encoding {
     /// Shift-JIS as Windows writes it (CP932, including the NEC and IBM extensions).
+    /// Japanese editor edition.
     #[default]
     ShiftJis,
+    /// Korean as Windows writes it (CP949: EUC-KR plus the Unified Hangul Code extension).
+    /// Korean editor edition (expected; not yet verified with a fixture).
+    Cp949,
+    /// Western European Windows code page 1252. Assumed for the English editor edition; not
+    /// yet verified with a fixture.
+    Windows1252,
     /// UTF-8.
     Utf8,
 }
@@ -34,6 +44,9 @@ impl Encoding {
         let encoding = match self {
             // WHATWG's Shift_JIS decoder is the CP932 superset, which is what Windows produces.
             Encoding::ShiftJis => encoding_rs::SHIFT_JIS,
+            // WHATWG's "EUC-KR" decoder is windows-949, i.e. CP949 including UHC.
+            Encoding::Cp949 => encoding_rs::EUC_KR,
+            Encoding::Windows1252 => encoding_rs::WINDOWS_1252,
             Encoding::Utf8 => encoding_rs::UTF_8,
         };
         let (text, had_errors) = encoding.decode_without_bom_handling(bytes);
@@ -76,6 +89,36 @@ mod tests {
         let d = Encoding::ShiftJis.decode(b"a\x82");
         assert_eq!(d.text, "a\u{FFFD}");
         assert!(d.had_errors);
+    }
+
+    #[test]
+    fn cp949_hangul() {
+        let d = Encoding::Cp949.decode(b"\xbe\xc8\xb3\xe7\xc7\xcf\xbc\xbc\xbf\xe4");
+        assert_eq!(d.text, "안녕하세요");
+        assert!(!d.had_errors);
+    }
+
+    #[test]
+    fn cp949_uhc_extension() {
+        // "똠" (0x8C63) exists only in the UHC extension, not in plain EUC-KR.
+        let d = Encoding::Cp949.decode(b"\x8c\x63\xb9\xe6\xb0\xa2\xc7\xcf");
+        assert_eq!(d.text, "똠방각하");
+        assert!(!d.had_errors);
+    }
+
+    #[test]
+    fn windows_1252_accents_and_dash() {
+        let d = Encoding::Windows1252.decode(b"caf\xe9 \x97 na\xefve");
+        assert_eq!(d.text, "café — naïve");
+        assert!(!d.had_errors);
+    }
+
+    #[test]
+    fn same_bytes_differ_by_encoding() {
+        // Why the encoding must be chosen per game: 0xE9 is "é" in 1252 but half of a
+        // two-byte character in Shift-JIS.
+        assert_eq!(Encoding::Windows1252.decode(b"\xe9").text, "é");
+        assert!(Encoding::ShiftJis.decode(b"\xe9").had_errors);
     }
 
     #[test]
