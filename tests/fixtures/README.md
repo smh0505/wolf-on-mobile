@@ -63,6 +63,9 @@ Names are short and feature-based: `m0-hello`, `var-ops`, `picture-blend`, `save
    the tests do not need.
 3. Build only the content the tests need, with our own or CC0 assets.
 4. Save `Data/`, then make the packed distribution data into `archived/`.
-5. Write `NOTES.md` with the values tests assert (map size, event positions, texts, variables).
+5. Write `NOTES.md` with the values tests assert (map size, event positions, texts, variables),
+   what the fixture established, and its open questions, tracked like the backlog's (status
+   tag, sub-bullets with sources; see [docs/M1_BACKLOG.md](../../docs/M1_BACKLOG.md#open-questions)).
+   Link the fixture's `NOTES.md` and `PROVENANCE.md` from the backlog sections it informs.
 6. Write `PROVENANCE.md` covering every file.
 7. Check that `Game.exe` and other editor files did not sneak into the folder.

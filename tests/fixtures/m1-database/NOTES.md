@@ -71,8 +71,26 @@ are `hero` and `mage`.
 
 ## Open questions
 
-- DB reference codes for the user and system DB; the third int argument.
-- Data-ID setting values for other DBs and for the remaining options (`2`, `30000` in the sample
-  game).
-- The per-field 5-byte record.
-- The int argument of a file-load field with "skip folder name on save" ticked.
+Tracked as in [docs/M1_BACKLOG.md](../../../docs/M1_BACKLOG.md#open-questions): status tag
+(**open** / **partial** / **reference**), sub-bullets newest last with their source. When one is
+solved, it moves to "What this fixture established" (or to the fixture that solved it) and to the
+backlog's Resolved section.
+
+- **partial** DB-reference codes for the user and system DB; the third int argument.
+  - Verified (this fixture): `2` = variable DB.
+  - Verified (m1-common-events): `1` = user DB and third value `1` = "-1 to -3" options, for a
+    common-event argument.
+  - Reference (WodiLib): `0` system DB, `3` common event; fields use the same codes.
+  - Next: database follow-up: field references to the user and system DB, option ticked.
+- **reference** Data-ID settings for other DBs and the remaining options (`2`, `30000` in the
+  sample game).
+  - Reference (WodiLib): `2` = same as the previous type; `10000 + t` system DB, `20000 + t`
+    user DB (verified here), `30000 + t` variable DB.
+  - Next: database follow-up.
+- **reference** The per-field 5-byte record.
+  - Seen (this fixture): always `01 00 00 00 00`.
+  - Reference (WodiLib): the field memo (項目メモ), an empty string here.
+  - Next: database follow-up with a memo on one field.
+- **open** The int argument of a file-load field with "skip folder name on save" ticked.
+  - Verified (this fixture): `0` when unticked.
+  - Next: database follow-up.

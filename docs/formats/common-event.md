@@ -64,8 +64,8 @@ generic layout in [commands.md](commands.md).
 
 - **1.x (WodiLib, versions 1.20–1.31):** same layout, except that a common event ends right
   after the footer string with `91` instead of `92`, return value name, return variable, `92`
-  (return values were added in 2.00). Not implemented: hard rule 8 limits us to 2.x, and we have
-  no 1.x file to verify with.
+  (return values were added in 2.00). Not implemented: 1.x support is post-1.0 (REQUIREMENTS
+  F-8), and we have no 1.x file to verify with.
 - **3.x:** version marker `55` (reference); reported as unsupported.
 
 ## Open questions

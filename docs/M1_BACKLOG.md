@@ -43,60 +43,172 @@ Community references for these formats: [formats/references.md](formats/referenc
 
 ## Open questions
 
+How questions are tracked:
+
+- Each question is one bullet with a status tag: **open** (nothing known), **partial** (some
+  of it verified), **reference** (answered only by a community reference, see
+  [formats/references.md](formats/references.md); still needs a fixture).
+- Sub-bullets record what is known so far, newest last, each with its source:
+  - `Verified (<fixture>):` checked in one of our fixtures;
+  - `Reference (<project>):` from a community reference, not yet verified;
+  - `Seen (<fixture> / sample / local game):` observed values that do not settle it;
+  - `Next:` the fixture or check that would close it.
+- Each fixture's `NOTES.md` keeps its own open questions in the same format, and each section
+  below links the `NOTES.md` and `PROVENANCE.md` of the fixtures it draws on.
+- When a question is solved (verified in a fixture):
+  1. the answer goes into the format doc (`docs/formats/*.md`) with status "verified" and the
+     fixture name, in the same change as the parser or test;
+  2. the fixture's `NOTES.md` lists it under "What this fixture established";
+  3. the bullet moves from here to [Resolved](#resolved) as one line with a link to the doc.
+
 ### Maps ([formats/mps.md](formats/mps.md))
 
-- Meaning of the 5 header bytes `64 00 00 00 65` and the header string `なし`; what 3.x writes.
-- Encoding of the page's graphic direction and frame bytes.
-- Full condition-operator table (known: `0x20` unused, `0x11` "≥").
-- Unknown event byte and fields (event `unknown1`, page `unknown2` = 3).
-- Autotile values in the tile layers.
-- Move-command route bytes `03 03 03 00 03` and flags `0x06` (they do not match the ticked
-  options the way the page's options do).
+Fixtures: m0-hello ([NOTES](../tests/fixtures/m0-hello/NOTES.md), [PROVENANCE](../tests/fixtures/m0-hello/PROVENANCE.md)) · m1-routes ([NOTES](../tests/fixtures/m1-routes/NOTES.md), [PROVENANCE](../tests/fixtures/m1-routes/PROVENANCE.md)) · m1-common-events ([NOTES](../tests/fixtures/m1-common-events/NOTES.md), [PROVENANCE](../tests/fixtures/m1-common-events/PROVENANCE.md))
+
+- **reference** Header bytes `64 00 00 00 65`, the header string `なし`, and what 3.x writes.
+  - Reference (djytw): `64 00 00 00` constant; `65` = 2.x map, `66` = 3.x map; the byte after
+    `WOLFM\0` is `00` in 2.x, `55` in 3.x; `なし` is the map's title field.
+  - Next: a 3.x map (needs the 3.x editor).
+- **reference** Page graphic direction and frame bytes.
+  - Reference (djytw): the row and column of the graphic.
+  - Next: m1-routes follow-up with a charachip graphic facing another direction.
+- **partial** Condition-operator table.
+  - Verified (m1-routes): `0x20` unused, `0x11` = ≥ enabled.
+  - Verified (m1-common-events): common events use the same operator codes (`1` = ≥).
+  - Reference (djytw, WodiLib): high nibble `0` >, `1` ≥, `2` =, `3` ≤, `4` <, `5` ≠, `6`
+    bitwise AND; low nibble = enabled.
+  - Next: m1-commands-vars (conditions use the same table).
+- **reference** Event `unknown1` and page `unknown2`.
+  - Seen (all four fixtures): always `0` and `3`.
+  - Reference (djytw): constants (separator `0`, `3`).
+- **reference** Autotile values in the tile layers.
+  - Reference (djytw): value ≥ 100000 = autotile `value / 100000`; the lower digits give the
+    four corner pieces.
+  - Next: m1-tileset.
+- **reference** Move-command route bytes `03 03 03 00 03` and flags `0x06`.
+  - Seen (m1-routes): the flags do not match the page's route options.
+  - Reference (WodiLib): the five bytes are a constant header; flags `0x01` repeat, `0x02` skip
+    if blocked, `0x04` wait until done, so `0x06` = skip if blocked + wait until done.
+  - Next: the author confirms which options were ticked on m1-routes' move command.
 
 ### Commands ([formats/commands.md](formats/commands.md))
 
-- Names and arguments of the 42 unnamed codes in maps and common events: 99, 102, 103, 106,
-  107, 111, 112, 122, 123, 124, 126, 130, 140, 150, 151, 160, 161, 162, 170, 171, 172, 174, 175,
-  176, 179, 180, 202, 211, 212, 213, 220, 221, 222, 250, 270, 280, 290, 401, 420, 421, 498, 499.
-- Call-argument flags of 210/300 beyond the argument counts (`0x01001013` with 3 integer and 1
-  string argument and a return destination), and the `0` before the destination.
-- Meaning of erase event's `-2` (for move event it is the hero).
-- Fields of the variable operation in code 121.
-- Variable-reference scheme: `2000000+n` normal variable, `1600000+n` common self variable,
-  `500000+n` common event (210 target); what are `1000000+n`, event self variables, database
-  references?
+Fixtures: m0-hello ([NOTES](../tests/fixtures/m0-hello/NOTES.md), [PROVENANCE](../tests/fixtures/m0-hello/PROVENANCE.md)) · m1-routes ([NOTES](../tests/fixtures/m1-routes/NOTES.md), [PROVENANCE](../tests/fixtures/m1-routes/PROVENANCE.md)) · m1-common-events ([NOTES](../tests/fixtures/m1-common-events/NOTES.md), [PROVENANCE](../tests/fixtures/m1-common-events/PROVENANCE.md))
+
+- **partial** Names and arguments of the 42 unnamed codes: 99, 102, 103, 106, 107, 111, 112,
+  122, 123, 124, 126, 130, 140, 150, 151, 160, 161, 162, 170, 171, 172, 174, 175, 176, 179,
+  180, 202, 211, 212, 213, 220, 221, 222, 250, 270, 280, 290, 401, 420, 421, 498, 499.
+  - Verified (m1-common-events): 210 call common event, 300 call by name (no longer in the
+    list).
+  - Reference (WodiLib): 99 checkpoint, 102 choices, 103 comment, 106 debug text, 107 clear
+    debug text, 111 number condition, 112 string condition, 122 set string, 123 key input,
+    124 set variable+, 126 input control, 130 transfer, 140 sound, 150 picture, 151 screen
+    color, 160 transition with options, 161 prepare transition, 162 run transition, 170 loop,
+    171 break loop, 172 exit event, 174 return to title, 175 end game, 176 continue loop, 179
+    loop N times, 180 wait, 202 wait for movement, 211 reserve common event, 212 label, 213
+    jump to label, 220 save/load, 221 load variable, 222 save variable, 250 DB management, 270
+    party graphic, 280 shake, 290 effect, 401 choice branch, 420 else branch, 421 cancel branch,
+    498 loop end, 499 branch end.
+  - Next: m1-commands-vars, m1-commands-flow, m1-commands-media for the argument layouts.
+- **partial** Call arguments of 210/300.
+  - Verified (m1-common-events): byte 0 `0x13` = 3 integer + 1 string argument; the integer
+    arguments follow; `2000001` = return destination.
+  - Reference (WodiLib): byte 0 = string count << 4 | integer count; byte 1 bit `0x10 << n` =
+    string argument `n` is literal text (in the strings), else a string-variable reference in
+    the ints (`0` when literal: the unexplained `0`); byte 3 `1` = return value stored. Fits
+    m1-common-events exactly.
+  - Next: a call passing a string variable instead of text, and one without a return value.
+- **reference** Erase event (173) `-2`.
+  - Seen (m0-hello): `-2, 0` in an autorun event.
+  - Reference (WodiLib): ints = target, fade time; for erase event `-2` = this event (move
+    event differs: `-1` this event, `-2` hero). Fits m0-hello erasing itself.
+  - Next: m1-commands-flow (erase another event, non-zero fade).
+- **partial** Variable operation (121) fields.
+  - Verified (m1-routes): `2000000, 1, 0, 0` = normal variable 0 = 1.
+  - Seen (m1-common-events): `1600010, 1600000, 1, 0` for "self 10 = self 0 + 1".
+  - Reference (WodiLib): ints = target, operand 1, operand 2, flags. Flags byte 0: `0x01`
+    round million, `0x02` real-number calc, `0x04`/`0x08` operand 1/2 is a constant,
+    `0x10`/`0x20`/`0x40` "variable in variable" for target/operand 1/2; byte 1 = assignment
+    operator (`0` =, `1` +=, `2` −=, `3` ×=, `4` ÷=, `5` %=, `6` lower bound, `7` upper bound,
+    `8` absolute, `9` angle, `A` sin, `B` cos) plus the calculation operator; byte 2 `0x01` =
+    range target.
+  - Next: m1-commands-vars.
+- **partial** Variable-reference scheme.
+  - Verified: `2000000+n` normal variable (m1-routes); `1600000+n` common self variable and
+    `500000+n` common event as the 210 target (m1-common-events).
+  - Reference (WodiLib): `1000000 + 10·event + n` map event self variable; `1100000+n` this
+    event's self variable (0–9); `2100000+` spare variables; `3000000+n` string variable;
+    `8000000+n` random 0..n; `9000000+n` system variable; `9100000+` event info, `9180000+`
+    hero info, `9180010+` party member info, `9190000+` this event's info; `9900000+n` system
+    string; `15000000+` another common event's self variable; `1000000000+` user DB,
+    `1100000000+` variable DB, `1300000000+` system DB (type, data and field in the digits).
+  - Next: m1-commands-vars.
 
 ### Databases ([formats/database.md](formats/database.md))
 
-- Each field's 5-byte record (always `01 00 00 00 00` so far).
-- DB reference codes: `2` = variable DB verified; reference says `0` system, `1` user. `3`
-  (sample game) unknown. Third int argument: reference says "add `-1`..`-3` options". The
-  file-load int argument with "skip folder name" ticked (`0` when unticked).
-- Data-ID settings `2` and `30000`; `20000 + t` for DBs other than the user DB.
-- Each table's `-2`; version byte `C1` in 3.x.
+Fixtures: m1-database ([NOTES](../tests/fixtures/m1-database/NOTES.md), [PROVENANCE](../tests/fixtures/m1-database/PROVENANCE.md)) · m1-common-events ([NOTES](../tests/fixtures/m1-common-events/NOTES.md), [PROVENANCE](../tests/fixtures/m1-common-events/PROVENANCE.md))
+
+- **reference** Each field's 5-byte record (always `01 00 00 00 00`).
+  - Reference (WodiLib): the field memo (項目メモ), a string; empty in our fixtures.
+  - Next: a database follow-up fixture with a memo typed on one field.
+- **partial** DB-reference codes and arguments.
+  - Verified (m1-database): `2` = variable DB (field).
+  - Verified (m1-common-events): `1` = user DB, third value `1` = "-1 to -3" options
+    (common-event argument).
+  - Seen (sample): `3`.
+  - Reference (WodiLib): `0` system DB, `3` common event; fields and arguments use the same
+    codes.
+  - Next: database follow-up: references to the system DB and to common events, the option
+    ticked on a field.
+- **open** File-load int argument with "skip folder name on save" ticked.
+  - Verified (m1-database): `0` when unticked.
+  - Next: database follow-up.
+- **reference** Data-ID settings `2`, `30000`, and `20000 + t` for other DBs.
+  - Verified (m1-database): `0` default, `1` first string field, `20000 + t` user DB type `t`.
+  - Seen (sample): `2`, `30000`.
+  - Reference (WodiLib): `2` = same as the previous type; `10000 + t` system DB, `30000 + t`
+    variable DB.
+  - Next: database follow-up.
+- **open** Each table's `-2`; the version byte `C1` in 3.x.
+  - Next: a 3.x database.
 
 ### `Game.dat`
 
-- The scrambled region: plain obfuscation (allowed to decode) or tied to Pro protection
-  (forbidden by hard rule 5)?
-- The string after `0000-0000` that changes when packing (`WLFRPrO!…`).
+Fixtures: m0-hello ([NOTES](../tests/fixtures/m0-hello/NOTES.md), [PROVENANCE](../tests/fixtures/m0-hello/PROVENANCE.md)) · m1-routes ([NOTES](../tests/fixtures/m1-routes/NOTES.md), [PROVENANCE](../tests/fixtures/m1-routes/PROVENANCE.md))
+
+- **open** The scrambled region: plain obfuscation (allowed to decode) or tied to Pro
+  protection (forbidden by hard rule 5)?
+- **open** The string after `0000-0000` that changes when packing (`WLFRPrO!…`).
+  - Seen (m0-hello): 10 bytes before packing, 31 bytes after.
 
 ### Runtime behavior
 
-- Which `.project` files the runtime requires (confirmed so far: `SysDatabase.project` only).
-- `Text_Pause` frame count: 6 is inferred.
+Fixtures: m0-hello ([NOTES](../tests/fixtures/m0-hello/NOTES.md), [PROVENANCE](../tests/fixtures/m0-hello/PROVENANCE.md))
 
-### Editor 1.x (out of scope by hard rule 8; decision pending)
-
-- WodiLib (versions 1.20–2.24) uses the same binary layouts for 1.x, except: common events end
-  without the return-value section (added in 2.00), some commands take fewer arguments or do not
-  exist yet (added in 2.00, 2.10, 2.20), and tile passability has no "dependent" flag before
-  2.00. Packed 1.x games use older archive generations (M2).
-- Supporting 1.x would mean changing hard rule 8 and getting a 1.x file to verify with.
+- **partial** Which `.project` files the runtime requires.
+  - Verified (m0-hello): `SysDatabase.project` is required.
+  - Next: start the PC runtime without `DataBase.project` and `CDataBase.project`.
+- **partial** `Text_Pause` frame count.
+  - Verified (m0-hello): frames are 15 px high.
+  - Seen: 6 frames inferred from the 90 px image.
 
 ### Encodings
 
-- Korean edition = CP949 and English edition = Windows-1252: both unverified.
+Fixtures: m0-hello ([NOTES](../tests/fixtures/m0-hello/NOTES.md), [PROVENANCE](../tests/fixtures/m0-hello/PROVENANCE.md))
+
+- **open** Korean edition = CP949, English edition = Windows-1252.
+  - Next: m1-hello-ko / m1-hello-en (needs those editor editions).
+
+## Resolved
+
+One line per question: answer, fixture, doc.
+
+- Common-event start conditions, colors, argument slots and special settings, memo, return
+  value — m1-common-events — [formats/common-event.md](formats/common-event.md).
+- Call common event codes 210 (by number, `500000 + id`) and 300 (by name) — m1-common-events —
+  [formats/commands.md](formats/commands.md).
+- Database field special settings, defaults, data-ID settings `0`/`1`/`20000 + t`, row names
+  from the first string field — m1-database — [formats/database.md](formats/database.md).
 
 ## Real-game check
 
@@ -132,8 +244,8 @@ Steps:
 
 | Fixture | Contents | Covers |
 |---|---|---|
-| ~~m1-database~~ (done) | User DB `items` (name, price, memo, kind as choice list; 3 rows; a non-zero default); variable DB `party` (2 rows); a type whose data IDs come from `items` | DB values, flag block, field records and arguments, data-ID setting |
-| ~~m1-common-events~~ (done) | 2–3 common events: one with 2 integer and 1 string argument (names, a choice-list argument, a DB-reference argument with the `-1`..`-3` option, non-zero defaults), a return value, a memo, a list color, a named common self variable, one autorun or parallel with a condition (e.g. variable 0 ≥ 1); called from a map event with arguments | meanings in [formats/common-event.md](formats/common-event.md), call commands (210…) |
+| ~~m1-database~~ (done: [NOTES](../tests/fixtures/m1-database/NOTES.md), [PROVENANCE](../tests/fixtures/m1-database/PROVENANCE.md)) | User DB `items` (name, price, memo, kind as choice list; 3 rows; a non-zero default); variable DB `party` (2 rows); a type whose data IDs come from `items` | DB values, flag block, field records and arguments, data-ID setting |
+| ~~m1-common-events~~ (done: [NOTES](../tests/fixtures/m1-common-events/NOTES.md), [PROVENANCE](../tests/fixtures/m1-common-events/PROVENANCE.md)) | 2–3 common events: one with 2 integer and 1 string argument (names, a choice-list argument, a DB-reference argument with the `-1`..`-3` option, non-zero defaults), a return value, a memo, a list color, a named common self variable, one autorun or parallel with a condition (e.g. variable 0 ≥ 1); called from a map event with arguments | meanings in [formats/common-event.md](formats/common-event.md), call commands (210…) |
 | m1-commands-vars | Variable operations (each operator), conditions (number and string, each comparison), choices, self variables, DB read/write | 102, 111, 112, 121–123, condition-operator table, variable-reference scheme |
 | m1-commands-flow | Loop, break, labels and jumps, wait, erase event, comments | 170–180 and others, erase event's `-2` |
 | m1-commands-media | Picture show/erase, sound play, transfer, screen effects | 130, 140, 150, 151, 161, 162… (needs a generated picture and sound) |

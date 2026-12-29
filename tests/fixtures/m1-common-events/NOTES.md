@@ -74,7 +74,26 @@ The editor's lists, in order (stated by the author):
 
 ## Open questions
 
-- Auto-run (`1`), the remaining colors and condition operators are not saved here.
-- DB-reference argument codes for the system and variable DB.
-- The call-argument flag bits beyond the counts, and the `0` before the return destination.
-- The operation fields of the variable command (121).
+Tracked as in [docs/M1_BACKLOG.md](../../../docs/M1_BACKLOG.md#open-questions): status tag
+(**open** / **partial** / **reference**), sub-bullets newest last with their source. When one is
+solved, it moves to "What this fixture established" (or to the fixture that solved it) and to the
+backlog's Resolved section.
+
+- **reference** Start condition `1` (auto-run), colors 3, 5, 6 and condition operators other
+  than `1` / `2`.
+  - Seen (this fixture): the editor's lists, in order (stated by the author).
+  - Reference (djytw, WodiLib): same codes.
+  - Next: a later fixture that saves them.
+- **partial** DB-reference argument codes.
+  - Verified (this fixture): `1` = user DB, third value `1` = "-1 to -3" options.
+  - Reference (WodiLib): `0` system DB, `2` variable DB, `3` common event.
+  - Next: database follow-up fixture.
+- **partial** Call-argument flags of 210/300 and the `0` before the return destination.
+  - Verified (this fixture): low byte `0x13` = 3 integer + 1 string argument.
+  - Reference (WodiLib): byte 1 `0x10` = string argument 1 is literal text, so its int slot
+    is `0`; byte 3 `1` = return value stored.
+  - Next: a call passing a string variable, and one without a return value.
+- **reference** Variable command (121) operation fields.
+  - Seen (this fixture): `1600010, 1600000, 1, 0`.
+  - Reference (WodiLib): assignment `=`, calculation `+`, so self 10 = self 0 + 1.
+  - Next: m1-commands-vars.

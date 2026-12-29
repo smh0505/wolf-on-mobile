@@ -58,6 +58,7 @@ Priority: **P0** = required for first public beta, **P1** = required for 1.0, **
 | F-5 | Text decoding per editor edition: Shift-JIS (CP932, Japanese), CP949 (Korean) and Windows-1252 (English), both to be verified with fixtures, with per-game override. UTF-8 (3.x) post-1.0. | P0 |
 | F-6 | Case-insensitive, backslash-tolerant asset path resolution (Windows-authored games on a case-sensitive FS). Archive contents take precedence per editor rules; loose files override when the editor would. | P0 |
 | F-7 | Pro-edition protected archives: supported **only with a key the user supplies** (per-game setting). We do not ship key-cracking. See §7. | P1 |
+| F-8 | Support WOLF RPG Editor 1.x data (and 2.0x before 2.10). Per WodiLib the layouts match 2.x except: common events without the return-value section, fewer or older event commands, no "dependent" tile passability flag, older archive generations. Needs a 1.x file to verify with. | P2 (post-1.0) |
 
 ### 3.3 Runtime (engine)
 
@@ -220,6 +221,6 @@ crates.
 3. **PC save compatibility:** Yes — read and write the editor's `SaveXX.sav` format (R-10 P1).
 4. **Pro-protected games:** Supported only with a key the user supplies. No key cracking.
 5. **Editor versions:** 2.x only through 1.0. 3.x (including the UTF-8 variant and HD resolutions)
-   is post-1.0. Keep 3.x in mind in data models, but do not implement it.
+   and 1.x (F-8) are post-1.0. Keep 3.x in mind in data models, but do not implement it.
 6. **Distribution:** GitHub only. No public release planned yet; releases stay private/internal
    until decided otherwise.

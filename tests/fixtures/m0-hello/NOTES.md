@@ -18,7 +18,7 @@ First fixture (M0); used by the M1 parsers and the first runtime tests.
 | Game title (`Game.dat`) | `fixture-m0-hello` |
 | Maps | 1: `MapData/Map000.mps`, registered in the system DB, start map |
 | Tileset | 1, base chip `MapChip/[Base]WorldMap_custom.png` (128x368, 16 px tiles), no autotiles |
-| Events | 1 autorun event at (10, 7): show message (code 101), then code 173 with args `-2, 0` (erase event per the community command table), then the end-of-list code 0 |
+| Events | 1 autorun event at (10, 7): show message (code 101), then code 173 with args `-2, 0` (erase event per the community command table; per WodiLib the args are target and fade time, `-2` = this event), then the end-of-list code 0 |
 | Message text | `Hello, Wolf! こんにちは` (Shift-JIS, 23 bytes + NUL) |
 | Common events | none |
 | User DB / variable DB | 1 empty type each, no fields, no data |
@@ -85,3 +85,24 @@ uv run --no-project --with pillow tests/fixtures/tools/generate_assets.py tests/
 ```
 
 Output is deterministic; the committed PNGs equal the script's output.
+
+## Open questions
+
+Tracked as in [docs/M1_BACKLOG.md](../../../docs/M1_BACKLOG.md#open-questions): status tag
+(**open** / **partial** / **reference**), sub-bullets newest last with their source. When one is
+solved, it moves to "What this fixture established" (or to the fixture that solved it) and to the
+backlog's Resolved section.
+
+- **reference** Code 173 args `-2, 0`.
+  - Reference (WodiLib): erase event; target `-2` = this event, `0` = fade time.
+  - Next: m1-commands-flow.
+- **partial** Which `.project` files the runtime requires.
+  - Verified (this fixture): `SysDatabase.project` is required.
+  - Next: start the PC runtime without `DataBase.project` and `CDataBase.project`.
+- **partial** `Text_Pause` frame count.
+  - Verified (this fixture): frames are 15 px high.
+  - Seen (this fixture): 6 frames inferred from the 90 px image.
+- **open** The `Game.dat` string after `0000-0000` that changes when packing (`WLFRPrO!…`).
+  - Seen (this fixture): 10 bytes before packing, 31 bytes after.
+- **open** Contents of `archived/Data.wolf` (DXLib archive header, version 8).
+  - Next: M2 archive reader lists it; expected to hold only the files in `Data/`.

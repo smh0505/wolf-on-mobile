@@ -38,9 +38,29 @@ Settings as entered in the editor (stated by the author), and the values they pr
 
 ## Open questions
 
-- Move command flags `0x06`: which dialog options they encode is not yet confirmed (the author
-  ticked repeat and skip if blocked; `0x01` is not set, so the bits may differ from the page's).
-- Meaning of the route bytes `03 03 03 00 03` (likely speeds/frequency).
-- Full condition operator table (only "≥" observed).
+Tracked as in [docs/M1_BACKLOG.md](../../../docs/M1_BACKLOG.md#open-questions): status tag
+(**open** / **partial** / **reference**), sub-bullets newest last with their source. When one is
+solved, it moves to "What this fixture established" (or to the fixture that solved it) and to the
+backlog's Resolved section.
+
+- **reference** Move command flags `0x06`.
+  - Seen (this fixture): `0x01` is not set although the author ticked repeat and skip if
+    blocked, so the bits differ from the page's route options.
+  - Reference (WodiLib): `0x01` repeat, `0x02` skip if blocked, `0x04` wait until done, so
+    `0x06` = skip if blocked + wait until done.
+  - Next: the author confirms which options were ticked on the move command itself.
+- **reference** Route bytes `03 03 03 00 03`.
+  - Reference (WodiLib): a constant header.
+- **partial** Condition operator table.
+  - Verified (this fixture): `0x20` unused, `0x11` = ≥ enabled.
+  - Verified (m1-common-events): same operator codes in common events.
+  - Reference (djytw, WodiLib): `0` >, `1` ≥, `2` =, `3` ≤, `4` <, `5` ≠, `6` bitwise AND (high
+    nibble); low nibble = enabled.
+  - Next: m1-commands-vars.
+- **partial** Variable command (121) fields.
+  - Verified (this fixture): `2000000, 1, 0, 0` = normal variable 0 = 1.
+  - Reference (WodiLib): target, operand 1, operand 2, flags (operators and options; see the
+    backlog).
+  - Next: m1-commands-vars.
 
 No `archived/` or `reference.png` for this fixture yet.

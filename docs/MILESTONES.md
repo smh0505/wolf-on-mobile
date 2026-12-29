@@ -161,6 +161,8 @@ background/resume mid-message.
 
 - **WOLF RPG Editor 3.x support** (F-4): 3.x data format changes, UTF-8 variant, HD resolutions,
   3.x-only event commands, 3.x save format.
+- **WOLF RPG Editor 1.x support** (F-8): mostly the 2.x layouts; differences listed in F-8 and
+  [formats/common-event.md](formats/common-event.md). Needs a 1.x file to verify with.
 - Game thumbnails, portrait layout polish.
 - Desktop/iOS hosts reusing the same engine crates.
 - Public release (only if decided).
