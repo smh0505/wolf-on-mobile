@@ -31,30 +31,113 @@ command"); seen on code 201 in the editor's sample game. Any other value is an e
 
 ## Codes seen in fixtures
 
+"Reference" in a row means the meaning comes only from WodiLib (MIT, reference only); everything
+else is verified in the named fixture, with the settings stated by the author.
+
 | Code | Ints after code | Strings | Meaning | Fixture |
 |---|---|---|---|---|
-| 0 | none | none | end of list (blank last line in the editor) | m0-hello |
+| 0 | none | none | end of list (blank last line in the editor; also ends every branch body) | m0-hello |
 | 101 | none | 1: text | show message | m0-hello |
-| 121 | 4: variable, value, `0`, `0` | none | set variable; `2000000` = normal variable 0 (operation fields in the zeros, not yet decoded). m1-common-events: `1600010, 1600000, 1, 0` (common self 10 and 0; the operation is not decoded yet) | m1-routes, m1-common-events |
-| 173 | 2: `-2, 0` | none | erase event per the community table (`03 AD` "EraseEvent"); meaning of `-2` here unknown | m0-hello |
+| 102 | 1: choice settings | labels | choices; see [Choices](#choices-102) | m1-commands-vars |
+| 111 | condition settings, then 3 per branch | none | number condition; see [Conditions](#conditions-111-112) | m1-commands-vars |
+| 112 | condition settings, then 1 per branch | compared texts | string condition; see [Conditions](#conditions-111-112) | m1-commands-vars |
+| 121 | 4: target, operand 1, operand 2, flags | none | set variable; see [Set variable](#set-variable-121) | m1-routes, m1-common-events, m1-commands-vars |
+| 122 | 2 or 3: target, flags, source variable | text source | set string; see [Set string](#set-string-122) | m1-commands-vars |
+| 124 | 4: target, kind, subject, field | none | set variable+; `0x1000` = character info, subject `-2` hero / `-1` this event, field `0` X, `4` height above ground | m1-commands-vars |
+| 173 | 2: `-2, 0` | none | erase event (reference: target, fade time; `-2` = this event) | m0-hello |
 | 201 | 1: target | none | move event; target `-2` = the hero (verified in the editor); terminator 1 and a route follow | m1-routes |
 | 210 | 1: common event, then the call arguments (below) | 2: `""`, string argument | call common event (by number); `500000 + id` = common event `id` | m1-common-events |
+| 250 | 5: type, data, field, flags, variable | 4: `""`, type, data, field names | DB management; see [DB management](#db-management-250) | m1-commands-vars |
 | 300 | `0`, then the call arguments (below) | 2: common event name, string argument | call common event by name | m1-common-events |
+| 401 | 1: branch number | none | branch of a condition (from 1) or a choice (from 2) | m1-commands-vars |
+| 420 | 1: `0` | none | else branch | m1-commands-vars |
+| 421 | 1: `0` | none | cancel branch of a choice | m1-commands-vars |
+| 499 | none | none | end of the branches | m1-commands-vars |
 
-Call arguments (210 and 300), seen with one call of `ce_args` (3 integer arguments, 1 string
-argument, return value stored): ints `0x01001013, 3, 0, 0, 0, 2000001` for count = 3, kind = 0,
-item = 0, label = `abc`, result into normal variable 1. The low byte `0x13` matches 3 integer and
-1 string argument, `3, 0, 0` are the integer arguments and `2000001` the return destination;
-the remaining bits and the `0` before `2000001` are not decoded yet (WodiLib documents the
-flags; to be verified with more calls).
+Branches: the condition or choice command, then for each branch a `401`/`420`/`421` line at the
+same indent, its body one indent deeper ending with code 0, and `499` after the last branch.
 
-Event and variable references:
+### Set variable (121)
+
+Ints: target, operand 1, operand 2, flags. Flags, by byte:
+
+| Byte | Bits | Meaning | Status |
+|---|---|---|---|
+| 0 | `0x10` | "variable in variable" on the target (V[V0]) | verified |
+| 0 | `0x01` round million, `0x02` real-number calc, `0x04`/`0x08` operand 1/2 is a constant, `0x20`/`0x40` "variable in variable" on operand 1/2 | | reference |
+| 1 | low nibble | assignment operator, in the editor's order: `0` =, `1` +=, `2` −=, `3` ×=, `4` ÷=, `5` %=, `6` lower bound, `7` upper bound, `8` absolute value, `0xA` sin ×1000, `0xB` cos ×1000; angle ×10 from slope X, Y is stored as `0xF9` (whole byte) | verified |
+| 1 | high nibble | calculation operator between the operands: `0` +, `1` −, `2` ×, `3` ÷, `4` %, `5` bitwise AND, `6` random (operand 1 to operand 2) | verified |
+| 2 | `0x01` | range target | reference |
+
+Constant operands below the variable ranges need no flag (`V0 = 5` is `2000000, 5, 0, 0`).
+
+### Set string (122)
+
+Ints: target string variable, flags, then the source variable when the source is a variable.
+Flags low byte = source: `0` text (in the strings), `1` string variable, `2` number variable as
+text. Byte 1 = operator: `0` =, `1` += (verified); reference: `2` copy first line … `0xB` cut
+after.
+
+### Conditions (111, 112)
+
+First int: low nibble = branch count, `0x10` = else branch.
+
+- Number condition (111): per branch three ints: variable, value, operator. Operators: `0` >,
+  `1` ≥, `2` =, `3` ≤, `4` <, `5` ≠, `6` bitwise AND (all verified). The same codes are used,
+  shifted to the high nibble, by map page conditions and common-event start conditions.
+- String condition (112): per branch one int: variable | operator << 28; the compared texts are
+  the strings, in branch order. Operators: `0` equals, `1` not equal, `2` contains, `3` starts
+  with (verified).
+
+### Choices (102)
+
+One int: low nibble = number of choices, high nibble = cancel behavior: `0` = its own branch
+(a `421` branch follows the choices), `3` = same as choice 2 (verified); reference: `1` cannot
+cancel, `n + 1` = same as choice `n`. Labels are the strings. Choice branches are numbered
+from 2 (`401 2` = first choice).
+
+### DB management (250)
+
+Ints: type, data, field, flags, variable. Strings: an empty first string, then the type, data
+and field names when used.
+
+| Byte | Bits | Meaning | Status |
+|---|---|---|---|
+| 1 | low nibble | DB: `0` variable DB, `2` user DB (reference: `1` system DB) | verified |
+| 1 | `0x10` | DB → variable (clear: variable → DB) | verified |
+| 2 | `0x01` / `0x02` / `0x04` | type / data / field given by name | verified (`0x01`, `0x07`) |
+
+Data `-1` with field `0` (type by name) stored the number of data of `items`: the editor's
+"number of data" option.
+
+### Call arguments (210 and 300)
+
+Seen with one call of `ce_args` (3 integer arguments, 1 string argument, return value stored):
+ints `0x01001013, 3, 0, 0, 0, 2000001` for count = 3, kind = 0, item = 0, label = `abc`,
+result into normal variable 1. Byte 0 `0x13` = string count << 4 | integer count (verified);
+`3, 0, 0` are the integer arguments; `2000001` the return destination. Reference: byte 1 bit
+`0x10 << n` = string argument `n` is literal text (then its int slot is `0`, the `0` before
+`2000001`), otherwise a string-variable reference in that slot; byte 3 `1` = return value
+stored.
+
+## Event and variable references
 
 | Value | Meaning | Source |
 |---|---|---|
-| `-2` | the hero, as a "move event" target | m1-routes |
-| `2000000 + n` | normal variable `n` (通常変数) | m1-routes (n = 0) |
-| `1600000 + n` | common self variable `n` (コモンセルフ変数), inside a common event | m1-common-events (n = 0, 10) |
+| `-1` | this event, as a set variable+ subject | m1-commands-vars |
+| `-2` | the hero, as a move event target or set variable+ subject; this event for erase event (reference) | m1-routes, m1-commands-vars |
 | `500000 + n` | common event `n`, as the target of code 210 | m1-common-events (n = 0) |
+| `1000000 + 10·e + n` | self variable `n` of map event `e` (reference) | |
+| `1100000 + n` | this event's self variable `n` (0–9) | m1-commands-vars (n = 0, 9) |
+| `1600000 + n` | common self variable `n` (コモンセルフ変数), inside a common event | m1-common-events (n = 0, 10) |
+| `2000000 + n` | normal variable `n` (通常変数) | m1-routes (n = 0) |
+| `2000000 + 100000·k + n` | spare variable set `k` (1–9), variable `n` (`V7-0` = `2700000`) | m1-commands-vars (k = 7) |
+| `3000000 + n` | string variable `n` | m1-commands-vars (n = 0–2) |
+| `9000000 + n` | system variable `n` | m1-commands-vars (n = 0) |
+
+Reference only (WodiLib): `8000000 + n` random 0..n, `9100000+` event info, `9180000+` hero
+info, `9180010+` party member info, `9190000+` this event's info, `9900000 + n` system string,
+`15000000+` another common event's self variable, `1000000000+` user DB, `1100000000+`
+variable DB, `1300000000+` system DB.
 
 Further codes are added here as fixtures cover them.

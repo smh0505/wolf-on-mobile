@@ -41,10 +41,20 @@ pub fn known_command_name(code: i32) -> Option<&'static str> {
     Some(match code {
         0 => "end of list",
         101 => "show message",
+        102 => "choices",
+        111 => "number condition",
+        112 => "string condition",
         121 => "set variable",
+        122 => "set string",
+        124 => "set variable+",
         201 => "move event",
         210 => "call common event",
+        250 => "DB management",
         300 => "call common event by name",
+        401 => "branch",
+        420 => "else branch",
+        421 => "cancel branch",
+        499 => "branch end",
         _ => return None,
     })
 }

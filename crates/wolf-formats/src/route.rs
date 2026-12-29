@@ -23,7 +23,8 @@ pub struct CommandRoute {
     /// Five bytes before the flags; `03 03 03 00 03` in the sample game. Not yet decoded
     /// (possibly animation speed, move speed, frequency).
     pub unknown: [u8; 5],
-    /// Route option flags as stored; `02` in the sample game. Not yet decoded.
+    /// Route option flags: `0x04` wait until completed, `0x01` repeat action, `0x02` skip if
+    /// unable to move (m1-routes: `0x06`, verified with the author's settings).
     pub flags: u8,
     /// The steps.
     pub steps: Vec<MoveCommand>,

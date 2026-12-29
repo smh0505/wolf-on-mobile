@@ -35,7 +35,7 @@ generic layout in [commands.md](commands.md).
 |---|---|---|---|
 | u8 | `8E` start marker | verified | |
 | u32 | ID | verified | equals the position |
-| u8 | trigger byte | verified | low nibble = start condition, in the editor's order: `0` triggered (call only), `1` auto-run, `2` parallel, `3` parallel always (`0`, `2`, `3` verified; sample: `0` ×222, `3` ×3). High nibble = condition operator, same codes as map page conditions (see [mps.md](mps.md)): `1` = ≥ verified; `2` when unused. With `3` the editor greys out the condition, which keeps its defaults (operator `2`, variable 0, value 0) |
+| u8 | trigger byte | verified | low nibble = start condition, in the editor's order: `0` triggered (call only), `1` auto-run, `2` parallel, `3` parallel always (`0`, `2`, `3` verified; sample: `0` ×222, `3` ×3). High nibble = condition operator, same codes as the condition commands (see [commands.md](commands.md#conditions-111-112)): `1` = ≥ verified. With `3` the editor greys out the condition fields but keeps whatever operator was set before (`2` in m1-common-events, `0` in an intermediate save), and the game ignores the operator: the author saw the same behavior with every operator. A reader must ignore the condition for `3` |
 | i32 | condition variable | verified | `2000000 + n` = normal variable `n`; `2000000` when unused |
 | i32 | condition value | verified | |
 | u8 | integer argument count | verified | 0–4 in the sample |

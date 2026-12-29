@@ -23,7 +23,7 @@ Community references for these formats: [formats/references.md](formats/referenc
    - `Game.dat`: title, fonts, settings. Most of the file is scrambled and re-scrambled on every
      save; needs its own investigation (see open questions).
 2. Typed command model: an enum with `Command::Unknown { code, ints, strings }` as fallback;
-   names and argument layouts for the 42 sample-game codes still shown as `?` (maps and common
+   names and argument layouts for the 32 sample-game codes still shown as `?` (maps and common
    events).
 3. 3.x detection: recognise data written by 3.x and return a clear "unsupported version" error.
    Done for `CommonEvent.dat` (version marker at offset 6: `00` 2.x, `55` 3.x per the reference);
@@ -63,7 +63,7 @@ How questions are tracked:
 
 ### Maps ([formats/mps.md](formats/mps.md))
 
-Fixtures: m0-hello ([NOTES](../tests/fixtures/m0-hello/NOTES.md), [PROVENANCE](../tests/fixtures/m0-hello/PROVENANCE.md)) · m1-routes ([NOTES](../tests/fixtures/m1-routes/NOTES.md), [PROVENANCE](../tests/fixtures/m1-routes/PROVENANCE.md)) · m1-common-events ([NOTES](../tests/fixtures/m1-common-events/NOTES.md), [PROVENANCE](../tests/fixtures/m1-common-events/PROVENANCE.md))
+Fixtures: m0-hello ([NOTES](../tests/fixtures/m0-hello/NOTES.md), [PROVENANCE](../tests/fixtures/m0-hello/PROVENANCE.md)) · m1-routes ([NOTES](../tests/fixtures/m1-routes/NOTES.md), [PROVENANCE](../tests/fixtures/m1-routes/PROVENANCE.md)) · m1-common-events ([NOTES](../tests/fixtures/m1-common-events/NOTES.md), [PROVENANCE](../tests/fixtures/m1-common-events/PROVENANCE.md)) · m1-commands-vars ([NOTES](../tests/fixtures/m1-commands-vars/NOTES.md), [PROVENANCE](../tests/fixtures/m1-commands-vars/PROVENANCE.md))
 
 - **reference** Header bytes `64 00 00 00 65`, the header string `なし`, and what 3.x writes.
   - Reference (djytw): `64 00 00 00` constant; `65` = 2.x map, `66` = 3.x map; the byte after
@@ -72,12 +72,13 @@ Fixtures: m0-hello ([NOTES](../tests/fixtures/m0-hello/NOTES.md), [PROVENANCE](.
 - **reference** Page graphic direction and frame bytes.
   - Reference (djytw): the row and column of the graphic.
   - Next: m1-routes follow-up with a charachip graphic facing another direction.
-- **partial** Condition-operator table.
+- **partial** Page condition operators other than ≥.
   - Verified (m1-routes): `0x20` unused, `0x11` = ≥ enabled.
-  - Verified (m1-common-events): common events use the same operator codes (`1` = ≥).
-  - Reference (djytw, WodiLib): high nibble `0` >, `1` ≥, `2` =, `3` ≤, `4` <, `5` ≠, `6`
-    bitwise AND; low nibble = enabled.
-  - Next: m1-commands-vars (conditions use the same table).
+  - Verified (m1-commands-vars): operator codes `0`–`6` in condition commands; pages use them
+    in the high nibble (reference: djytw).
+  - Next: a page condition with another operator.
+- **reference** Constant route bytes `03 03 03 00 03` in the move command.
+  - Reference (WodiLib): a constant header.
 - **reference** Event `unknown1` and page `unknown2`.
   - Seen (all four fixtures): always `0` and `3`.
   - Reference (djytw): constants (separator `0`, `3`).
@@ -85,21 +86,15 @@ Fixtures: m0-hello ([NOTES](../tests/fixtures/m0-hello/NOTES.md), [PROVENANCE](.
   - Reference (djytw): value ≥ 100000 = autotile `value / 100000`; the lower digits give the
     four corner pieces.
   - Next: m1-tileset.
-- **reference** Move-command route bytes `03 03 03 00 03` and flags `0x06`.
-  - Seen (m1-routes): the flags do not match the page's route options.
-  - Reference (WodiLib): the five bytes are a constant header; flags `0x01` repeat, `0x02` skip
-    if blocked, `0x04` wait until done, so `0x06` = skip if blocked + wait until done.
-  - Next: the author confirms which options were ticked on m1-routes' move command.
-
 ### Commands ([formats/commands.md](formats/commands.md))
 
-Fixtures: m0-hello ([NOTES](../tests/fixtures/m0-hello/NOTES.md), [PROVENANCE](../tests/fixtures/m0-hello/PROVENANCE.md)) · m1-routes ([NOTES](../tests/fixtures/m1-routes/NOTES.md), [PROVENANCE](../tests/fixtures/m1-routes/PROVENANCE.md)) · m1-common-events ([NOTES](../tests/fixtures/m1-common-events/NOTES.md), [PROVENANCE](../tests/fixtures/m1-common-events/PROVENANCE.md))
+Fixtures: m0-hello ([NOTES](../tests/fixtures/m0-hello/NOTES.md), [PROVENANCE](../tests/fixtures/m0-hello/PROVENANCE.md)) · m1-routes ([NOTES](../tests/fixtures/m1-routes/NOTES.md), [PROVENANCE](../tests/fixtures/m1-routes/PROVENANCE.md)) · m1-common-events ([NOTES](../tests/fixtures/m1-common-events/NOTES.md), [PROVENANCE](../tests/fixtures/m1-common-events/PROVENANCE.md)) · m1-commands-vars ([NOTES](../tests/fixtures/m1-commands-vars/NOTES.md), [PROVENANCE](../tests/fixtures/m1-commands-vars/PROVENANCE.md))
 
-- **partial** Names and arguments of the 42 unnamed codes: 99, 102, 103, 106, 107, 111, 112,
-  122, 123, 124, 126, 130, 140, 150, 151, 160, 161, 162, 170, 171, 172, 174, 175, 176, 179,
-  180, 202, 211, 212, 213, 220, 221, 222, 250, 270, 280, 290, 401, 420, 421, 498, 499.
-  - Verified (m1-common-events): 210 call common event, 300 call by name (no longer in the
-    list).
+- **partial** Names and arguments of the 32 unnamed codes: 99, 103, 106, 107, 123, 126, 130,
+  140, 150, 151, 160, 161, 162, 170, 171, 172, 174, 175, 176, 179, 180, 202, 211, 212, 213,
+  220, 221, 222, 270, 280, 290, 498.
+  - Verified (m1-common-events): 210, 300 (removed from the list).
+  - Verified (m1-commands-vars): 102, 111, 112, 122, 124, 250, 401, 420, 421, 499 (removed).
   - Reference (WodiLib): 99 checkpoint, 102 choices, 103 comment, 106 debug text, 107 clear
     debug text, 111 number condition, 112 string condition, 122 set string, 123 key input,
     124 set variable+, 126 input control, 130 transfer, 140 sound, 150 picture, 151 screen
@@ -109,7 +104,7 @@ Fixtures: m0-hello ([NOTES](../tests/fixtures/m0-hello/NOTES.md), [PROVENANCE](.
     jump to label, 220 save/load, 221 load variable, 222 save variable, 250 DB management, 270
     party graphic, 280 shake, 290 effect, 401 choice branch, 420 else branch, 421 cancel branch,
     498 loop end, 499 branch end.
-  - Next: m1-commands-vars, m1-commands-flow, m1-commands-media for the argument layouts.
+  - Next: m1-commands-flow, m1-commands-media for the argument layouts.
 - **partial** Call arguments of 210/300.
   - Verified (m1-common-events): byte 0 `0x13` = 3 integer + 1 string argument; the integer
     arguments follow; `2000001` = return destination.
@@ -123,26 +118,30 @@ Fixtures: m0-hello ([NOTES](../tests/fixtures/m0-hello/NOTES.md), [PROVENANCE](.
   - Reference (WodiLib): ints = target, fade time; for erase event `-2` = this event (move
     event differs: `-1` this event, `-2` hero). Fits m0-hello erasing itself.
   - Next: m1-commands-flow (erase another event, non-zero fade).
-- **partial** Variable operation (121) fields.
-  - Verified (m1-routes): `2000000, 1, 0, 0` = normal variable 0 = 1.
-  - Seen (m1-common-events): `1600010, 1600000, 1, 0` for "self 10 = self 0 + 1".
-  - Reference (WodiLib): ints = target, operand 1, operand 2, flags. Flags byte 0: `0x01`
-    round million, `0x02` real-number calc, `0x04`/`0x08` operand 1/2 is a constant,
-    `0x10`/`0x20`/`0x40` "variable in variable" for target/operand 1/2; byte 1 = assignment
-    operator (`0` =, `1` +=, `2` −=, `3` ×=, `4` ÷=, `5` %=, `6` lower bound, `7` upper bound,
-    `8` absolute, `9` angle, `A` sin, `B` cos) plus the calculation operator; byte 2 `0x01` =
-    range target.
-  - Next: m1-commands-vars.
 - **partial** Variable-reference scheme.
   - Verified: `2000000+n` normal variable (m1-routes); `1600000+n` common self variable and
     `500000+n` common event as the 210 target (m1-common-events).
+  - Verified (m1-commands-vars): `1100000+n` this event's self variable, `3000000+n` string
+    variable, `9000000+n` system variable, `2000000 + 100000·k + n` spare variable set `k`.
   - Reference (WodiLib): `1000000 + 10·event + n` map event self variable; `1100000+n` this
     event's self variable (0–9); `2100000+` spare variables; `3000000+n` string variable;
     `8000000+n` random 0..n; `9000000+n` system variable; `9100000+` event info, `9180000+`
     hero info, `9180010+` party member info, `9190000+` this event's info; `9900000+n` system
     string; `15000000+` another common event's self variable; `1000000000+` user DB,
     `1100000000+` variable DB, `1300000000+` system DB (type, data and field in the digits).
-  - Next: m1-commands-vars.
+  - Next: a follow-up referencing another event's self variable, a DB cell and system
+    strings.
+- **partial** Set variable (121) flags beyond operators and "variable in variable" on the target.
+  - Verified (m1-commands-vars): assignment and calculation operators, target flag `0x10`;
+    angle is stored as `0xF9`.
+  - Reference (WodiLib): `0x01` round million, `0x02` real-number calc, `0x04`/`0x08` constant
+    operands, `0x20`/`0x40` "variable in variable" on the operands, byte 2 `0x01` range.
+  - Next: a follow-up with those checkboxes ticked; why angle uses `0xF9`.
+- **partial** Set string (122), choices (102), DB management (250) options not yet saved.
+  - Verified (m1-commands-vars): see [formats/commands.md](formats/commands.md).
+  - Reference (WodiLib): string operators `2`–`0xB`; cancel `1` cannot cancel, `n + 1` = choice
+    `n`; DB code `1` system DB.
+  - Next: follow-ups as needed by the sample game's usage.
 
 ### Databases ([formats/database.md](formats/database.md))
 
@@ -207,6 +206,12 @@ One line per question: answer, fixture, doc.
   value — m1-common-events — [formats/common-event.md](formats/common-event.md).
 - Call common event codes 210 (by number, `500000 + id`) and 300 (by name) — m1-common-events —
   [formats/commands.md](formats/commands.md).
+- Set variable (121) operators, number and string conditions (111, 112) with the full
+  comparison tables, branches (401, 420, 421, 499), choices (102), set string (122), set
+  variable+ (124), DB management (250) — m1-commands-vars —
+  [formats/commands.md](formats/commands.md).
+- Move-command route flags (`0x04` wait, `0x01` repeat, `0x02` skip) — m1-routes, settings
+  confirmed in m1-commands-vars — [formats/mps.md](formats/mps.md).
 - Database field special settings, defaults, data-ID settings `0`/`1`/`20000 + t`, row names
   from the first string field — m1-database — [formats/database.md](formats/database.md).
 
@@ -246,7 +251,7 @@ Steps:
 |---|---|---|
 | ~~m1-database~~ (done: [NOTES](../tests/fixtures/m1-database/NOTES.md), [PROVENANCE](../tests/fixtures/m1-database/PROVENANCE.md)) | User DB `items` (name, price, memo, kind as choice list; 3 rows; a non-zero default); variable DB `party` (2 rows); a type whose data IDs come from `items` | DB values, flag block, field records and arguments, data-ID setting |
 | ~~m1-common-events~~ (done: [NOTES](../tests/fixtures/m1-common-events/NOTES.md), [PROVENANCE](../tests/fixtures/m1-common-events/PROVENANCE.md)) | 2–3 common events: one with 2 integer and 1 string argument (names, a choice-list argument, a DB-reference argument with the `-1`..`-3` option, non-zero defaults), a return value, a memo, a list color, a named common self variable, one autorun or parallel with a condition (e.g. variable 0 ≥ 1); called from a map event with arguments | meanings in [formats/common-event.md](formats/common-event.md), call commands (210…) |
-| m1-commands-vars | Variable operations (each operator), conditions (number and string, each comparison), choices, self variables, DB read/write | 102, 111, 112, 121–123, condition-operator table, variable-reference scheme |
+| ~~m1-commands-vars~~ (done: [NOTES](../tests/fixtures/m1-commands-vars/NOTES.md), [PROVENANCE](../tests/fixtures/m1-commands-vars/PROVENANCE.md)) | Variable operations (each operator), conditions (number and string, each comparison), choices, self variables, DB read/write | 102, 111, 112, 121–123, condition-operator table, variable-reference scheme |
 | m1-commands-flow | Loop, break, labels and jumps, wait, erase event, comments | 170–180 and others, erase event's `-2` |
 | m1-commands-media | Picture show/erase, sound play, transfer, screen effects | 130, 140, 150, 151, 161, 162… (needs a generated picture and sound) |
 | m1-tileset | Autotiles plus passability and tag settings, painted on the map | `TileSetData.dat`, autotile values (needs autotile images in `generate_assets.py`) |
@@ -255,6 +260,6 @@ Steps:
 | m1-hello-ko / m1-hello-en | m0-hello with Korean or English text | CP949 / Windows-1252 (needs those editor editions) |
 | 3.x sample | Any file written by the 3.x editor (authored by us, or local only) | 3.x detection (needs the 3.x editor) |
 
-Next: `m1-commands-vars` unlocks the most work. A small follow-up to
+Next: `m1-commands-flow` (loops, labels, wait, erase event) or the database follow-up. A small follow-up to
 `m1-database` (DB references to the user and system DB, the "skip folder name" checkbox, the
 other data-ID options) would close the remaining database questions.

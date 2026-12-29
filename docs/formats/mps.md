@@ -110,15 +110,16 @@ A command whose terminator byte is `1` (seen on code 201, "move event") is follo
 
 | Size | Field | Status | Notes |
 |---|---|---|---|
-| 5 | (bytes) | unknown | `03 03 03 00 03` in m1-routes and the sample game; probably speeds/frequency |
-| u8 | flags | unknown | `06` in m1-routes, `02` in the sample game; bits not yet mapped to the dialog options |
+| 5 | (bytes) | reference | `03 03 03 00 03` in m1-routes and the sample game; a constant header per WodiLib |
+| u8 | flags | verified | the dialog's checkboxes: `0x04` wait until completed, `0x01` repeat action, `0x02` skip if unable to move. m1-routes: wait + skip ticked = `06` (stated by the author, recorded in m1-commands-vars/NOTES.md); the sample game uses `02` |
 | u32 | step count | verified | |
 | steps | | verified | as above |
 
 ## Open questions
 
 - Meaning of the 5 header bytes and the header string; what 3.x writes there.
-- Graphic direction/frame encoding; full condition operator table.
-- Route bytes and flags inside the "move event" command.
+- Graphic direction/frame encoding. The condition operator table is verified for commands
+  (see [commands.md](commands.md#conditions-111-112)); pages use it in the high nibble.
+- The constant route bytes inside the "move event" command (reference only).
 - Unknown event and page fields.
 - Autotile values in the tile layers.

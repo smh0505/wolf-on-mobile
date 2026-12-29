@@ -26,6 +26,9 @@ Settings as entered in the editor (stated by the author), and the values they pr
 
 ## What this fixture established
 
+- Move command flags (solved later, see `m1-commands-vars/NOTES.md`): the author ticked wait
+  until completed and skip if unable to move on `ev_move_cmd`, giving `0x06`: `0x04` wait,
+  `0x02` skip, `0x01` repeat.
 - Page header: `0x79`, then `i32` graphic tile (`-1` = none), not a fixed `FF FF FF FF`.
 - Move route steps: `u8` code, `u8` argument count, `i32` arguments, trailer `01 00`.
 - Move codes: `0x00` move down, `0x01` move left, `0x03` move up, `0x0A` face right, `0x15` jump
@@ -43,24 +46,12 @@ Tracked as in [docs/M1_BACKLOG.md](../../../docs/M1_BACKLOG.md#open-questions): 
 solved, it moves to "What this fixture established" (or to the fixture that solved it) and to the
 backlog's Resolved section.
 
-- **reference** Move command flags `0x06`.
-  - Seen (this fixture): `0x01` is not set although the author ticked repeat and skip if
-    blocked, so the bits differ from the page's route options.
-  - Reference (WodiLib): `0x01` repeat, `0x02` skip if blocked, `0x04` wait until done, so
-    `0x06` = skip if blocked + wait until done.
-  - Next: the author confirms which options were ticked on the move command itself.
 - **reference** Route bytes `03 03 03 00 03`.
   - Reference (WodiLib): a constant header.
-- **partial** Condition operator table.
+- **partial** Page condition operators other than ≥.
   - Verified (this fixture): `0x20` unused, `0x11` = ≥ enabled.
-  - Verified (m1-common-events): same operator codes in common events.
-  - Reference (djytw, WodiLib): `0` >, `1` ≥, `2` =, `3` ≤, `4` <, `5` ≠, `6` bitwise AND (high
-    nibble); low nibble = enabled.
-  - Next: m1-commands-vars.
-- **partial** Variable command (121) fields.
-  - Verified (this fixture): `2000000, 1, 0, 0` = normal variable 0 = 1.
-  - Reference (WodiLib): target, operand 1, operand 2, flags (operators and options; see the
-    backlog).
-  - Next: m1-commands-vars.
+  - Verified (m1-commands-vars): the operator codes `0`–`6` in condition commands; pages use
+    them in the high nibble (reference: djytw).
+  - Next: a page condition with another operator.
 
 No `archived/` or `reference.png` for this fixture yet.

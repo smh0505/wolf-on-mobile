@@ -40,8 +40,8 @@ Common events 3–10 are empty slots the editor keeps.
 
 ### Common event 2 `ce_always`
 
-- Start condition: parallel always; the editor greys out the condition fields. Color: black
-  (default).
+- Start condition: parallel always; the editor greys out the condition fields but keeps the
+  operator set earlier (here `2`, =). Color: black (default).
 - Commands: message `always`.
 
 ### Map event 4 `ev_call` (Map000, tile 19,0, confirm key)
@@ -58,8 +58,9 @@ The editor's lists, in order (stated by the author):
 ## What this fixture established
 
 - Trigger byte: low nibble = start condition in the editor's order (`0`, `2`, `3` saved);
-  high nibble = condition operator with the map page codes (`1` = ≥); parallel-always keeps
-  the condition at its defaults.
+  high nibble = condition operator with the map page codes (`1` = ≥). With parallel-always
+  the stored operator is kept but ignored: the author saw the game behave the same with every
+  operator (confirmed while making m1-commands-vars).
 - Argument slots 0–4 are integer arguments, 5–9 string arguments; 5 defaults, integers only.
 - Argument special settings: `0` none, `1` DB reference, `2` manual choices (database fields
   use `2` and `3` for these).
@@ -69,6 +70,8 @@ The editor's lists, in order (stated by the author):
   purple `4`).
 - The memo is the second string after the commands; the first (description) stays empty.
 - Common self variable `n` is referenced as `1600000 + n`.
+- Variable command (121) `1600010, 1600000, 1, 0` = common self 10 = common self 0 + 1
+  (operator codes verified later in m1-commands-vars).
 - Code 210 = call common event by number, target `500000 + id`; code 300 = call by name, the
   name in the first string. Both take the same argument ints.
 
@@ -93,7 +96,3 @@ backlog's Resolved section.
   - Reference (WodiLib): byte 1 `0x10` = string argument 1 is literal text, so its int slot
     is `0`; byte 3 `1` = return value stored.
   - Next: a call passing a string variable, and one without a return value.
-- **reference** Variable command (121) operation fields.
-  - Seen (this fixture): `1600010, 1600000, 1, 0`.
-  - Reference (WodiLib): assignment `=`, calculation `+`, so self 10 = self 0 + 1.
-  - Next: m1-commands-vars.

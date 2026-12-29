@@ -34,7 +34,8 @@ pub struct CommonEvent {
     pub id: u32,
     /// Start condition (起動条件), low nibble of the trigger byte: `0` triggered (call only),
     /// `1` autorun, `2` parallel, `3` parallel always (verified: 0, 2, 3 in m1-common-events).
-    /// With `3` the editor greys out the condition, which keeps its defaults.
+    /// With `3` the editor greys out the condition but keeps the stored operator, and the game
+    /// ignores the condition (observed by the author with different operators).
     pub trigger: u8,
     /// Comparison operator of the start condition, high nibble of the trigger byte; same codes
     /// as map page conditions (`1` = ≥ verified; `2` when unused).

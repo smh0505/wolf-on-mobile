@@ -115,7 +115,7 @@ fn m1_start_conditions_and_colors() {
 
     let always = &events[2];
     assert_eq!(text(&always.name), "ce_always");
-    assert_eq!(always.trigger, 3); // parallel always: condition greyed out, left at defaults
+    assert_eq!(always.trigger, 3); // parallel always: the condition is ignored
     assert_eq!(always.condition_operator, 2);
     assert_eq!(
         (always.condition_variable, always.condition_value),
