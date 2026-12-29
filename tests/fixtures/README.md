@@ -3,6 +3,46 @@
 Test data for parsers, the archive reader and the interpreter. Every committed byte must be
 something this project is allowed to redistribute: see the tiers below.
 
+## Fixtures
+
+All authored fixtures so far were made in WOLF RPG Editor 2.2961 (Japanese original) without the
+base system. Each one copies the previous fixture's data and adds one feature area, so later
+fixtures also contain the earlier content. Read a fixture's `NOTES.md` before changing a test
+that uses it: it holds the settings as entered in the editor, the values on disk, what the
+fixture established and its open questions.
+
+| Fixture | Based on | What it covers | Extras | Used by | Docs |
+|---|---|---|---|---|---|
+| `m0-hello` | new project | smallest bootable game: one 20×15 map, one autorun event with a message (101) and erase event (173), generated tileset and system graphics, 11 empty common event slots | `archived/Data.wolf` (packed, standard edition), `reference.png` (PC runtime screenshot) | `wolf-formats` (`tests/m0_hello.rs`, `tests/common_events.rs`, unit tests), `wolf-text`, `wolf-cli commands` | [NOTES](m0-hello/NOTES.md), [PROVENANCE](m0-hello/PROVENANCE.md) |
+| `m1-routes` | `m0-hello` | event pages: tile graphics, custom move routes, the move event command (201) with its route, set variable (121), a two-page event with a page condition | | `wolf-formats` (`tests/m1_routes.rs`), `wolf-cli commands` | [NOTES](m1-routes/NOTES.md), [PROVENANCE](m1-routes/PROVENANCE.md) |
+| `m1-database` | `m1-routes` | user DB (`items`, `shops`, `plain`) and variable DB (`party`) with values, field special settings (choices, file load, DB reference), defaults, data-ID settings | | `wolf-formats` (`tests/m1_database.rs`, unit tests) | [NOTES](m1-database/NOTES.md), [PROVENANCE](m1-database/PROVENANCE.md) |
+| `m1-common-events` | `m1-database` | common events with arguments (choice list, DB reference, defaults), start conditions, list colors, memo, return value, named self variables; a map event calling one by name (300) and by number (210) | | `wolf-formats` (`tests/common_events.rs`) | [NOTES](m1-common-events/NOTES.md), [PROVENANCE](m1-common-events/PROVENANCE.md) |
+| `m1-commands-vars` | `m1-common-events` | six map events: set variable (every operator, self, system and "variable in variable" targets), set string (122), set variable+ (124), number and string conditions (111, 112) with every comparison, choices (102), DB management (250); branch commands 401, 420, 421, 499 | | `wolf-formats` (`tests/m1_commands_vars.rs`) | [NOTES](m1-commands-vars/NOTES.md), [PROVENANCE](m1-commands-vars/PROVENANCE.md) |
+
+`tools/` holds [`generate_assets.py`](tools/generate_assets.py), which writes the placeholder
+tileset and system graphics every fixture uses (see [tools/README.md](tools/README.md)).
+
+Planned fixtures (`m1-database-2`, `m1-commands-flow`, `m1-commands-media`, `m1-tileset`,
+`m1-maptree`, `m1-gamedat`, edition-specific text fixtures, a 3.x sample) and the questions
+they should answer are listed in
+[docs/M1_BACKLOG.md](../../docs/M1_BACKLOG.md#fixtures-needed).
+
+### Running the tests
+
+```sh
+cargo test --workspace                       # all authored fixtures; no setup needed
+cargo run -p wolf-cli -- dump tests/fixtures/m1-commands-vars/Data/MapData/Map000.mps
+cargo run -p wolf-cli -- commands tests/fixtures/m1-commands-vars
+```
+
+Tests on local data (the editor's sample game, a purchased game) run only when their
+environment variable is set; see [Local](#local).
+
+### Adding a fixture
+
+Follow the [checklist](#checklist-for-a-new-authored-fixture), add a row to the table above, and
+link the fixture's `NOTES.md` and `PROVENANCE.md` from the backlog sections it informs.
+
 ## Tiers
 
 | Tier | What | In repo | Runs in CI |
@@ -36,7 +76,8 @@ systems (REQUIREMENTS R-9) or real-game compatibility runs (M10).
 
 - Lives only in ignored folders: `/games/`, `/local-games/`, `/tools/wolf-editor/`.
 - Tests find it through environment variables (convention: `WOLF_LOCAL_<WHAT>`, e.g.
-  `WOLF_LOCAL_BASE_DATA=/path/to/Data`, `WOLF_LOCAL_GAME_DIR=/path/to/game` for a purchased
+  `WOLF_LOCAL_SAMPLE_DATA=/path/to/Data` for the editor's sample game (used by
+  `crates/wolf-formats/tests/local_sample_game.rs`), `WOLF_LOCAL_BASE_DATA=/path/to/Data`, `WOLF_LOCAL_GAME_DIR=/path/to/game` for a purchased
   game, see [docs/M1_BACKLOG.md](../../docs/M1_BACKLOG.md#real-game-check)) and **skip with a
   message** when unset, so fresh clones
   and CI still pass.

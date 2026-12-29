@@ -81,6 +81,9 @@ Milestones M0–M10 lead to 1.0 (2.x games fully supported). Pre-1.0 versions fo
 
 ## Contributing
 
+- Where things are: [docs/](docs/README.md) (requirements, roadmap, backlog, formats),
+  [crates/](crates/README.md), [android/](android/README.md),
+  [tests/fixtures/](tests/fixtures/README.md) (test games)
 - Commit and versioning rules: [docs/COMMITS_AND_VERSIONING.md](docs/COMMITS_AND_VERSIONING.md)
 - Changes: [CHANGELOG.md](CHANGELOG.md)
 - Never commit game data the project did not create. Test games live in `tests/fixtures/` and are
