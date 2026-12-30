@@ -10,7 +10,7 @@ Community references for these formats: [formats/references.md](formats/referenc
 - Done and pushed: map parser (`.mps`), Shift-JIS / CP949 / Windows-1252 decoding,
   `wolf-cli dump` and `commands`, fixtures `m0-hello` and `m1-routes`.
 - Done: database parser (`.project` / `.dat`) with `wolf-cli dump` support and
-  [formats/database.md](formats/database.md); fixture `m1-database`.
+  [formats/database.md](formats/database.md); fixtures `m1-database` and `m1-database-2`.
 - Done: common event parser (`CommonEvent.dat`) with `wolf-cli dump` and `commands` support and
   [formats/common-event.md](formats/common-event.md); fixture `m1-common-events` verifies the
   meanings (arguments, start conditions, colors, return value) and call codes 210 and 300.
@@ -157,33 +157,25 @@ Fixtures: m0-hello ([NOTES](../tests/fixtures/m0-hello/NOTES.md), [PROVENANCE](.
   - Verified (m1-commands-vars): see [formats/commands.md](formats/commands.md).
   - Reference (WodiLib): string operators `2`–`0xB`; cancel `1` cannot cancel, `n + 1` = choice
     `n`; DB code `1` system DB.
+  - Verified (m1-database-2): DB code `1` = system DB.
   - Next: follow-ups as needed by the sample game's usage.
 
 ### Databases ([formats/database.md](formats/database.md))
 
-Fixtures: m1-database ([NOTES](../tests/fixtures/m1-database/NOTES.md), [PROVENANCE](../tests/fixtures/m1-database/PROVENANCE.md)) · m1-common-events ([NOTES](../tests/fixtures/m1-common-events/NOTES.md), [PROVENANCE](../tests/fixtures/m1-common-events/PROVENANCE.md))
+Fixtures: m1-database ([NOTES](../tests/fixtures/m1-database/NOTES.md), [PROVENANCE](../tests/fixtures/m1-database/PROVENANCE.md)) · m1-database-2 ([NOTES](../tests/fixtures/m1-database-2/NOTES.md), [PROVENANCE](../tests/fixtures/m1-database-2/PROVENANCE.md)) · m1-common-events ([NOTES](../tests/fixtures/m1-common-events/NOTES.md), [PROVENANCE](../tests/fixtures/m1-common-events/PROVENANCE.md))
 
 - **reference** Each field's 5-byte record (always `01 00 00 00 00`).
   - Reference (WodiLib): the field memo (項目メモ), a string; empty in our fixtures.
-  - Next: a database follow-up fixture with a memo typed on one field.
-- **partial** DB-reference codes and arguments.
-  - Verified (m1-database): `2` = variable DB (field).
-  - Verified (m1-common-events): `1` = user DB, third value `1` = "-1 to -3" options
-    (common-event argument).
-  - Seen (sample): `3`.
-  - Reference (WodiLib): `0` system DB, `3` common event; fields and arguments use the same
-    codes.
-  - Next: database follow-up: references to the system DB and to common events, the option
-    ticked on a field.
-- **open** File-load int argument with "skip folder name on save" ticked.
-  - Verified (m1-database): `0` when unticked.
-  - Next: database follow-up.
-- **reference** Data-ID settings `2`, `30000`, and `20000 + t` for other DBs.
+  - Seen (m1-database-2): still constant; the author found no per-field memo box in the 2.2961
+    editor (the memo went into the type memo).
+  - Next: another editor version, or a sample-game record that differs.
+- **reference** Data-ID setting `30000 + t`.
   - Verified (m1-database): `0` default, `1` first string field, `20000 + t` user DB type `t`.
   - Seen (sample): `2`, `30000`.
   - Reference (WodiLib): `2` = same as the previous type; `10000 + t` system DB, `30000 + t`
     variable DB.
-  - Next: database follow-up.
+  - Verified (m1-database-2): `2`, `10000 + t`, `20000 + t` (`t` = 3).
+  - Next: a fixture syncing a type with the variable DB.
 - **open** Each table's `-2`; the version byte `C1` in 3.x.
   - Next: a 3.x database.
 
@@ -230,6 +222,10 @@ One line per question: answer, fixture, doc.
   confirmed in m1-commands-vars — [formats/mps.md](formats/mps.md).
 - Database field special settings, defaults, data-ID settings `0`/`1`/`20000 + t`, row names
   from the first string field — m1-database — [formats/database.md](formats/database.md).
+- DB-reference codes (`0` system, `1` user, `2` variable, `3` common event) and the "-1 to -3"
+  options value; file load `1` with "skip folder name" ticked; data-ID settings `2` and
+  `10000 + t`; DB management (250) DB code `1` = system DB — m1-database-2 —
+  [formats/database.md](formats/database.md), [formats/commands.md](formats/commands.md).
 
 ## Real-game check
 
@@ -268,7 +264,7 @@ Steps:
 | ~~m1-database~~ (done: [NOTES](../tests/fixtures/m1-database/NOTES.md), [PROVENANCE](../tests/fixtures/m1-database/PROVENANCE.md)) | User DB `items` (name, price, memo, kind as choice list; 3 rows; a non-zero default); variable DB `party` (2 rows); a type whose data IDs come from `items` | DB values, flag block, field records and arguments, data-ID setting |
 | ~~m1-common-events~~ (done: [NOTES](../tests/fixtures/m1-common-events/NOTES.md), [PROVENANCE](../tests/fixtures/m1-common-events/PROVENANCE.md)) | 2–3 common events: one with 2 integer and 1 string argument (names, a choice-list argument, a DB-reference argument with the `-1`..`-3` option, non-zero defaults), a return value, a memo, a list color, a named common self variable, one autorun or parallel with a condition (e.g. variable 0 ≥ 1); called from a map event with arguments | meanings in [formats/common-event.md](formats/common-event.md), call commands (210…) |
 | ~~m1-commands-vars~~ (done: [NOTES](../tests/fixtures/m1-commands-vars/NOTES.md), [PROVENANCE](../tests/fixtures/m1-commands-vars/PROVENANCE.md)) | Variable operations (each operator), conditions (number and string, each comparison), choices, self variables, DB read/write | 102, 111, 112, 121–123, condition-operator table, variable-reference scheme |
-| m1-database-2 | User DB type `refs`: DB-reference fields to the system DB, to common events and to `items` with the "-1 to -3" options; a file-load field with "skip folder name on save" ticked; a field memo; types with data-ID settings "same as previous type", sync with variable DB `party`, sync with a system DB type; one DB management command reading the system DB | the remaining database questions, system DB code in 250 |
+| ~~m1-database-2~~ (done: [NOTES](../tests/fixtures/m1-database-2/NOTES.md), [PROVENANCE](../tests/fixtures/m1-database-2/PROVENANCE.md)) | User DB type `refs`: DB-reference fields to the system DB, to common events and to `items` with the "-1 to -3" options; a file-load field with "skip folder name on save" ticked; a field memo; types with data-ID settings "same as previous type", sync with variable DB `party`, sync with a system DB type; one DB management command reading the system DB | the remaining database questions, system DB code in 250 |
 | m1-commands-flow | Loop, break, labels and jumps, wait, erase event, comments | 170–180 and others, erase event's `-2` |
 | m1-commands-media | Picture show/erase, sound play, transfer, screen effects | 130, 140, 150, 151, 161, 162… (needs a generated picture and sound) |
 | m1-tileset | Autotiles plus passability and tag settings, painted on the map | `TileSetData.dat`, autotile values (needs autotile images in `generate_assets.py`) |
@@ -277,6 +273,4 @@ Steps:
 | m1-hello-ko / m1-hello-en | m0-hello with Korean or English text | CP949 / Windows-1252 (needs those editor editions) |
 | 3.x sample | Any file written by the 3.x editor (authored by us, or local only) | 3.x detection (needs the 3.x editor) |
 
-Next: `m1-commands-flow` (loops, labels, wait, erase event) or the database follow-up. A small follow-up to
-`m1-database` (DB references to the user and system DB, the "skip folder name" checkbox, the
-other data-ID options) would close the remaining database questions.
+Next: `m1-commands-flow` (loops, labels, wait, erase event).

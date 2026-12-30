@@ -18,11 +18,12 @@ fixture established and its open questions.
 | `m1-database` | `m1-routes` | user DB (`items`, `shops`, `plain`) and variable DB (`party`) with values, field special settings (choices, file load, DB reference), defaults, data-ID settings | | `wolf-formats` (`tests/m1_database.rs`, unit tests) | [NOTES](m1-database/NOTES.md), [PROVENANCE](m1-database/PROVENANCE.md) |
 | `m1-common-events` | `m1-database` | common events with arguments (choice list, DB reference, defaults), start conditions, list colors, memo, return value, named self variables; a map event calling one by name (300) and by number (210) | | `wolf-formats` (`tests/common_events.rs`) | [NOTES](m1-common-events/NOTES.md), [PROVENANCE](m1-common-events/PROVENANCE.md) |
 | `m1-commands-vars` | `m1-common-events` | six map events: set variable (every operator, self, system and "variable in variable" targets), set string (122), set variable+ (124), number and string conditions (111, 112) with every comparison, choices (102), DB management (250); branch commands 401, 420, 421, 499 | | `wolf-formats` (`tests/m1_commands_vars.rs`) | [NOTES](m1-commands-vars/NOTES.md), [PROVENANCE](m1-commands-vars/PROVENANCE.md) |
+| `m1-database-2` | `m1-commands-vars` | user DB types `refs` (DB references to the system DB, common events and `items` with the "-1 to -3" options; file load with "skip folder name" ticked) and three data-ID settings (same as previous, user DB type, system DB type); DB management reading the system DB | | `wolf-formats` (`tests/m1_database_2.rs`) | [NOTES](m1-database-2/NOTES.md), [PROVENANCE](m1-database-2/PROVENANCE.md) |
 
 `tools/` holds [`generate_assets.py`](tools/generate_assets.py), which writes the placeholder
 tileset and system graphics every fixture uses (see [tools/README.md](tools/README.md)).
 
-Planned fixtures (`m1-database-2`, `m1-commands-flow`, `m1-commands-media`, `m1-tileset`,
+Planned fixtures (`m1-commands-flow`, `m1-commands-media`, `m1-tileset`,
 `m1-maptree`, `m1-gamedat`, edition-specific text fixtures, a 3.x sample) and the questions
 they should answer are listed in
 [docs/M1_BACKLOG.md](../../docs/M1_BACKLOG.md#fixtures-needed).

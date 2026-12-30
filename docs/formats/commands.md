@@ -103,7 +103,7 @@ and field names when used.
 
 | Byte | Bits | Meaning | Status |
 |---|---|---|---|
-| 1 | low nibble | DB: `0` variable DB, `2` user DB (reference: `1` system DB) | verified |
+| 1 | low nibble | DB: `0` variable DB, `1` system DB (m1-database-2), `2` user DB | verified |
 | 1 | `0x10` | DB → variable (clear: variable → DB) | verified |
 | 2 | `0x01` / `0x02` / `0x04` | type / data / field given by name | verified (`0x01`, `0x07`) |
 
