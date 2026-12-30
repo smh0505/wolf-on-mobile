@@ -39,22 +39,39 @@ else is verified in the named fixture, with the settings stated by the author.
 
 | Code | Ints after code | Strings | Meaning | Fixture |
 |---|---|---|---|---|
-| 0 | none | none | end of list (blank last line in the editor; also ends every branch body) | m0-hello |
+| 0 | none | none | end of list (blank last line in the editor; also ends every branch and loop body) | m0-hello |
+| 99 | 1: `0` | none | checkpoint; every checkpoint stores `0` ([open](../M1_BACKLOG.md#commands-formatscommandsmd)) | m1-commands-flow |
 | 101 | none | 1: text | show message | m0-hello |
 | 102 | 1: choice settings | labels | choices; see [Choices](#choices-102) | m1-commands-vars |
+| 103 | none | 1: text | comment | m1-commands-flow |
+| 106 | none | 1: text | debug text | m1-commands-flow |
+| 107 | none | none | clear debug text | m1-commands-flow |
 | 111 | condition settings, then 3 per branch | none | number condition; see [Conditions](#conditions-111-112) | m1-commands-vars |
 | 112 | condition settings, then 1 per branch | compared texts | string condition; see [Conditions](#conditions-111-112) | m1-commands-vars |
 | 121 | 4: target, operand 1, operand 2, flags | none | set variable; see [Set variable](#set-variable-121) | m1-routes, m1-common-events, m1-commands-vars |
 | 122 | 2 or 3: target, flags, source variable | text source | set string; see [Set string](#set-string-122) | m1-commands-vars |
 | 124 | 4: target, kind, subject, field | none | set variable+; `0x1000` = character info, subject `-2` hero / `-1` this event, field `0` X, `4` height above ground | m1-commands-vars |
-| 173 | 2: `-2, 0` | none | erase event (reference: target, fade time; `-2` = this event) ([open](../M1_BACKLOG.md#commands-formatscommandsmd)) | m0-hello |
+| 170 | none | none | loop; body one indent deeper, ending with `0`, then `498` | m1-commands-flow |
+| 171 | none | none | break loop | m1-commands-flow |
+| 172 | none | none | exit event | m1-commands-flow |
+| 173 | 2: target, fade frames | none | erase event; target `-2` = this event, otherwise the map event ID | m0-hello, m1-commands-flow |
+| 174 | none | none | return to title | m1-commands-flow |
+| 175 | none | none | end game | m1-commands-flow |
+| 176 | none | none | continue loop | m1-commands-flow |
+| 179 | 1: count | none | loop N times; the count is a constant or a variable reference (`2000001` = V1); body as for 170 | m1-commands-flow |
+| 180 | 1: frames | none | wait | m1-commands-flow |
 | 201 | 1: target | none | move event; target `-2` = the hero (verified in the editor); terminator 1 and a route follow | m1-routes |
+| 202 | none | none | wait for movement | m1-commands-flow |
 | 210 | 1: common event, then the call arguments (below) | 2: `""`, string argument | call common event (by number); `500000 + id` = common event `id` | m1-common-events |
+| 211 | 2: common event, `0` | none | reserve common event; `500000 + id`; the editor greys out the arguments ([open](../M1_BACKLOG.md#commands-formatscommandsmd)) | m1-commands-flow |
+| 212 | none | 1: label name | label | m1-commands-flow |
+| 213 | none | 1: label name | jump to label | m1-commands-flow |
 | 250 | 5: type, data, field, flags, variable | 4: `""`, type, data, field names | DB management; see [DB management](#db-management-250) | m1-commands-vars |
 | 300 | `0`, then the call arguments (below) | 2: common event name, string argument | call common event by name | m1-common-events |
 | 401 | 1: branch number | none | branch of a condition (from 1) or a choice (from 2) | m1-commands-vars |
 | 420 | 1: `0` | none | else branch | m1-commands-vars |
 | 421 | 1: `0` | none | cancel branch of a choice | m1-commands-vars |
+| 498 | none | none | loop end, at the loop's own indent | m1-commands-flow |
 | 499 | none | none | end of the branches | m1-commands-vars |
 
 Branches: the condition or choice command, then for each branch a `401`/`420`/`421` line at the
@@ -128,7 +145,7 @@ stored.
 | Value | Meaning | Source |
 |---|---|---|
 | `-1` | this event, as a set variable+ subject | m1-commands-vars |
-| `-2` | the hero, as a move event target or set variable+ subject; this event for erase event (reference) | m1-routes, m1-commands-vars |
+| `-2` | the hero, as a move event target or set variable+ subject; this event, as the erase event target | m1-routes, m1-commands-vars, m1-commands-flow |
 | `500000 + n` | common event `n`, as the target of code 210 | m1-common-events (n = 0) |
 | `1000000 + 10·e + n` | self variable `n` of map event `e` (reference) | |
 | `1100000 + n` | this event's self variable `n` (0–9) | m1-commands-vars (n = 0, 9) |

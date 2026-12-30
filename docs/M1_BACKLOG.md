@@ -23,7 +23,7 @@ Community references for these formats: [formats/references.md](formats/referenc
    - `Game.dat`: title, fonts, settings. Most of the file is scrambled and re-scrambled on every
      save; needs its own investigation (see open questions).
 2. Typed command model: an enum with `Command::Unknown { code, ints, strings }` as fallback;
-   names and argument layouts for the 32 sample-game codes still shown as `?` (maps and common
+   names and argument layouts for the 15 sample-game codes still shown as `?` (maps and common
    events).
 3. 3.x detection: recognise data written by 3.x and return a clear "unsupported version" error.
    Done for `CommonEvent.dat` (version marker at offset 6: `00` 2.x, `55` 3.x per the reference);
@@ -156,26 +156,29 @@ Fixtures: m1-common-events ([NOTES](../tests/fixtures/m1-common-events/NOTES.md)
 
 ### Commands ([formats/commands.md](formats/commands.md))
 
-Fixtures: m0-hello ([NOTES](../tests/fixtures/m0-hello/NOTES.md), [PROVENANCE](../tests/fixtures/m0-hello/PROVENANCE.md)) · m1-routes ([NOTES](../tests/fixtures/m1-routes/NOTES.md), [PROVENANCE](../tests/fixtures/m1-routes/PROVENANCE.md)) · m1-common-events ([NOTES](../tests/fixtures/m1-common-events/NOTES.md), [PROVENANCE](../tests/fixtures/m1-common-events/PROVENANCE.md)) · m1-commands-vars ([NOTES](../tests/fixtures/m1-commands-vars/NOTES.md), [PROVENANCE](../tests/fixtures/m1-commands-vars/PROVENANCE.md)) · m1-database-2 ([NOTES](../tests/fixtures/m1-database-2/NOTES.md), [PROVENANCE](../tests/fixtures/m1-database-2/PROVENANCE.md))
+Fixtures: m0-hello ([NOTES](../tests/fixtures/m0-hello/NOTES.md), [PROVENANCE](../tests/fixtures/m0-hello/PROVENANCE.md)) · m1-routes ([NOTES](../tests/fixtures/m1-routes/NOTES.md), [PROVENANCE](../tests/fixtures/m1-routes/PROVENANCE.md)) · m1-common-events ([NOTES](../tests/fixtures/m1-common-events/NOTES.md), [PROVENANCE](../tests/fixtures/m1-common-events/PROVENANCE.md)) · m1-commands-vars ([NOTES](../tests/fixtures/m1-commands-vars/NOTES.md), [PROVENANCE](../tests/fixtures/m1-commands-vars/PROVENANCE.md)) · m1-database-2 ([NOTES](../tests/fixtures/m1-database-2/NOTES.md), [PROVENANCE](../tests/fixtures/m1-database-2/PROVENANCE.md)) · m1-commands-flow ([NOTES](../tests/fixtures/m1-commands-flow/NOTES.md), [PROVENANCE](../tests/fixtures/m1-commands-flow/PROVENANCE.md))
 
-- **reference** Names and arguments of the 32 unnamed codes in the sample game: 99, 103, 106,
-  107, 123, 126, 130, 140, 150, 151, 160, 161, 162, 170, 171, 172, 174, 175, 176, 179, 180, 202,
-  211, 212, 213, 220, 221, 222, 270, 280, 290, 498.
-  - Reference ([WodiLib](formats/references.md#format-descriptions-and-parser-libraries)): 99
-    checkpoint, 103 comment, 106 debug text, 107 clear debug text, 123 key input, 126 input
-    control, 130 transfer, 140 sound, 150 picture, 151 screen color, 160 transition with
-    options, 161 prepare transition, 162 run transition, 170 loop, 171 break loop, 172 exit
-    event, 174 return to title, 175 end game, 176 continue loop, 179 loop N times, 180 wait, 202
-    wait for movement, 211 reserve common event, 212 label, 213 jump to label, 220 save/load,
-    221 load variable, 222 save variable, 270 party graphic, 280 shake, 290 effect, 498 loop
-    end.
-  - Next: m1-commands-flow, m1-commands-media for the argument layouts.
-- **reference** Erase event (173) `-2`.
-  - Seen ([m0-hello](../tests/fixtures/m0-hello/NOTES.md)): `-2, 0` in an autorun event.
-  - Reference ([WodiLib](formats/references.md#format-descriptions-and-parser-libraries)): ints
-    = target, fade time; for erase event `-2` = this event (move event differs: `-1` this event,
-    `-2` hero). Fits m0-hello erasing itself.
-  - Next: m1-commands-flow (erase another event, non-zero fade).
+- **reference** Names and arguments of the 15 unnamed codes in the sample game: 123, 126, 130,
+  140, 150, 151, 160, 161, 162, 220, 221, 222, 270, 280, 290.
+  - Reference ([WodiLib](formats/references.md#format-descriptions-and-parser-libraries)): 123
+    key input, 126 input control, 130 transfer, 140 sound, 150 picture, 151 screen color, 160
+    transition with options, 161 prepare transition, 162 run transition, 220 save/load, 221
+    load variable, 222 save variable, 270 party graphic, 280 shake, 290 effect.
+  - Verified ([m1-commands-flow](../tests/fixtures/m1-commands-flow/NOTES.md)): 99, 103, 106,
+    107, 170–176, 179, 180, 202, 211–213, 498 (removed from the list).
+  - Next: m1-commands-media for the argument layouts; a save fixture for 220–222.
+- **open** Checkpoint (99): its int and whether checkpoints are numbered.
+  - Seen ([m1-commands-flow](../tests/fixtures/m1-commands-flow/NOTES.md)): three checkpoints,
+    each `99 0`; the command opens no dialog. Any numbering the editor shows is not stored.
+  - Next: a checkpoint in the sample game with another value, or the editor's display.
+- **open** Erase event (173) fade time from a variable.
+  - Seen ([m1-commands-flow](../tests/fixtures/m1-commands-flow/NOTES.md)): fade `20` stored
+    as `20`; the author suspects the field accepts a variable.
+  - Next: a later fixture entering a variable (e.g. `2000000`) as the fade.
+- **open** Reserve common event (211): the second int.
+  - Seen ([m1-commands-flow](../tests/fixtures/m1-commands-flow/NOTES.md)): `0`; the editor
+    greys out the argument fields, so it is not an argument count that can change.
+  - Next: a reserve by variable or of another common event, if the dialog allows.
 - **partial** Call arguments of 210/300.
   - Verified ([m1-common-events](../tests/fixtures/m1-common-events/NOTES.md)): byte 0 `0x13` =
     3 integer + 1 string argument; the integer arguments follow; `2000001` = return destination.
@@ -307,6 +310,9 @@ One line per question: answer, fixture, doc.
 - DB management (250) did not offer V7 as a destination because the normal-variable name list
   (system DB type 14) had only V0–V6; adding names makes more variables available —
   m1-database-2 — [formats/database.md](formats/database.md).
+- Flow commands 99, 103, 106, 107, 170–176, 179, 180, 202, 211–213, 498, and erase event (173):
+  target `-2` = this event, otherwise the map event ID, then the fade frames — m1-commands-flow
+  — [formats/commands.md](formats/commands.md).
 
 ## Real-game check
 
@@ -346,7 +352,7 @@ Steps:
 | ~~m1-common-events~~ (done: [NOTES](../tests/fixtures/m1-common-events/NOTES.md), [PROVENANCE](../tests/fixtures/m1-common-events/PROVENANCE.md)) | 2–3 common events: one with 2 integer and 1 string argument (names, a choice-list argument, a DB-reference argument with the `-1`..`-3` option, non-zero defaults), a return value, a memo, a list color, a named common self variable, one autorun or parallel with a condition (e.g. variable 0 ≥ 1); called from a map event with arguments | meanings in [formats/common-event.md](formats/common-event.md), call commands (210…) |
 | ~~m1-commands-vars~~ (done: [NOTES](../tests/fixtures/m1-commands-vars/NOTES.md), [PROVENANCE](../tests/fixtures/m1-commands-vars/PROVENANCE.md)) | Variable operations (each operator), conditions (number and string, each comparison), choices, self variables, DB read/write | 102, 111, 112, 121–123, condition-operator table, variable-reference scheme |
 | ~~m1-database-2~~ (done: [NOTES](../tests/fixtures/m1-database-2/NOTES.md), [PROVENANCE](../tests/fixtures/m1-database-2/PROVENANCE.md)) | User DB type `refs`: DB-reference fields to the system DB, to common events and to `items` with the "-1 to -3" options; a file-load field with "skip folder name on save" ticked; a field memo; types with data-ID settings "same as previous type", sync with variable DB `party`, sync with a system DB type; one DB management command reading the system DB | the remaining database questions, system DB code in 250 |
-| m1-commands-flow | Loop, break, labels and jumps, wait, erase event, comments | 170–180 and others, erase event's `-2` |
+| ~~m1-commands-flow~~ (done: [NOTES](../tests/fixtures/m1-commands-flow/NOTES.md), [PROVENANCE](../tests/fixtures/m1-commands-flow/PROVENANCE.md)) | Loop, break, labels and jumps, wait, erase event, comments | 170–180 and others, erase event's `-2` |
 | m1-commands-media | Picture show/erase, sound play, transfer, screen effects | 130, 140, 150, 151, 161, 162… (needs a generated picture and sound) |
 | m1-tileset | Autotiles plus passability and tag settings, painted on the map | `TileSetData.dat`, autotile values (needs autotile images in `generate_assets.py`) |
 | m1-maptree | 3 maps with parent and child, folder open state | `MapTree.dat`, `MapTreeOpenStatus.dat` |
@@ -354,4 +360,4 @@ Steps:
 | m1-hello-ko / m1-hello-en | m0-hello with Korean or English text | CP949 / Windows-1252 (needs those editor editions) |
 | 3.x sample | Any file written by the 3.x editor (authored by us, or local only) | 3.x detection (needs the 3.x editor) |
 
-Next: `m1-commands-flow` (loops, labels, wait, erase event).
+Next: `m1-commands-media` (pictures, sound, transitions, transfer, shake, screen color).

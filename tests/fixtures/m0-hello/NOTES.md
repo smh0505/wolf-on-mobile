@@ -91,7 +91,7 @@ Output is deterministic; the committed PNGs equal the script's output.
 Questions this fixture raised. Status and progress are tracked only in the backlog
 ([M1_BACKLOG.md](../../../docs/M1_BACKLOG.md#open-questions)).
 
-- [Erase event (173) `-2`](../../../docs/M1_BACKLOG.md#commands-formatscommandsmd)
+- [Erase event (173) `-2` — resolved in m1-commands-flow](../../../docs/M1_BACKLOG.md#resolved)
 - [Which `.project` files the runtime requires](../../../docs/M1_BACKLOG.md#runtime-behavior)
 - [`Text_Pause` frame count](../../../docs/M1_BACKLOG.md#runtime-behavior)
 - [The `Game.dat` string after `0000-0000` that changes when packing](../../../docs/M1_BACKLOG.md#gamedat)

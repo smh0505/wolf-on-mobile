@@ -160,9 +160,9 @@ mod tests {
         scan_game(&dir).unwrap().write_table(&mut out).unwrap();
         let text = String::from_utf8(out).unwrap();
         assert!(text.contains("   101       1  show message"));
-        assert!(text.contains("   173       1  ?"));
+        assert!(text.contains("   173       1  erase event"));
         assert!(text.contains(
-            "2 file(s) parsed, 0 failed; 14 commands, 3 distinct codes, 1 not yet verified"
+            "2 file(s) parsed, 0 failed; 14 commands, 3 distinct codes, 0 not yet verified"
         ));
     }
 }
