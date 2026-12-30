@@ -59,22 +59,33 @@ Written down so they are not lost; not scheduled. Pick one up when its trigger h
 
 ## Open questions
 
+This is the only list of open format questions. Format docs mark unknown fields in their tables
+and link each such row here; fixture `NOTES.md` files list the questions they raised under
+"Raised here", one line each with a link here. Do not copy a question's status or sub-bullets anywhere else.
+
 How questions are tracked:
 
-- Each question is one bullet with a status tag: **open** (nothing known), **partial** (some
-  of it verified), **reference** (answered only by a community reference, see
+- Each question is one bullet with a status tag: **open** (nothing known), **partial** (some of
+  it verified), **reference** (answered only by a community reference, see
   [formats/references.md](formats/references.md); still needs a fixture).
+- Format docs (`docs/formats/*.md`) have no open-questions section: a table row whose status is
+  not "verified" links to its section here, and each doc's sources part names that section.
+- One bullet per question: before adding one, search this list and extend the existing bullet
+  instead.
 - Sub-bullets record what is known so far, newest last, each with its source:
   - `Verified (<fixture>):` checked in one of our fixtures;
   - `Reference (<project>):` from a community reference, not yet verified;
   - `Seen (<fixture> / sample / local game):` observed values that do not settle it;
+  - a fixture name in `Verified` or `Seen` links to its `NOTES.md`, a project in `Reference` to
+    [formats/references.md](formats/references.md); "sample" and "local game" stay plain (never
+    committed);
   - `Next:` the fixture or check that would close it.
-- Each fixture's `NOTES.md` keeps its own open questions in the same format, and each section
-  below links the `NOTES.md` and `PROVENANCE.md` of the fixtures it draws on.
+- Each section links the `NOTES.md` and `PROVENANCE.md` of the fixtures it draws on.
 - When a question is solved (verified in a fixture):
   1. the answer goes into the format doc (`docs/formats/*.md`) with status "verified" and the
      fixture name, in the same change as the parser or test;
-  2. the fixture's `NOTES.md` lists it under "What this fixture established";
+  2. the fixture's `NOTES.md` lists it under "What this fixture established", and the fixture
+     that raised it marks its "Raised here" line as resolved;
   3. the bullet moves from here to [Resolved](#resolved) as one line with a link to the doc.
 
 ### Maps ([formats/mps.md](formats/mps.md))
@@ -82,122 +93,189 @@ How questions are tracked:
 Fixtures: m0-hello ([NOTES](../tests/fixtures/m0-hello/NOTES.md), [PROVENANCE](../tests/fixtures/m0-hello/PROVENANCE.md)) · m1-routes ([NOTES](../tests/fixtures/m1-routes/NOTES.md), [PROVENANCE](../tests/fixtures/m1-routes/PROVENANCE.md)) · m1-common-events ([NOTES](../tests/fixtures/m1-common-events/NOTES.md), [PROVENANCE](../tests/fixtures/m1-common-events/PROVENANCE.md)) · m1-commands-vars ([NOTES](../tests/fixtures/m1-commands-vars/NOTES.md), [PROVENANCE](../tests/fixtures/m1-commands-vars/PROVENANCE.md))
 
 - **reference** Header bytes `64 00 00 00 65`, the header string `なし`, and what 3.x writes.
-  - Reference (djytw): `64 00 00 00` constant; `65` = 2.x map, `66` = 3.x map; the byte after
-    `WOLFM\0` is `00` in 2.x, `55` in 3.x; `なし` is the map's title field.
+  - Reference ([djytw](formats/references.md#format-descriptions-and-parser-libraries)): `64 00 00 00`
+    constant; `65` = 2.x map, `66` = 3.x map; the byte after `WOLFM\0` is `00` in 2.x,
+    `55` in 3.x; `なし` is the map's title field.
   - Next: a 3.x map (needs the 3.x editor).
 - **reference** Page graphic direction and frame bytes.
-  - Reference (djytw): the row and column of the graphic.
+  - Reference ([djytw](formats/references.md#format-descriptions-and-parser-libraries)): the row
+    and column of the graphic.
   - Next: m1-routes follow-up with a charachip graphic facing another direction.
 - **partial** Page condition operators other than ≥.
-  - Verified (m1-routes): `0x20` unused, `0x11` = ≥ enabled.
-  - Verified (m1-commands-vars): operator codes `0`–`6` in condition commands; pages use them
-    in the high nibble (reference: djytw).
+  - Verified ([m1-routes](../tests/fixtures/m1-routes/NOTES.md)): `0x20` unused, `0x11` = ≥
+    enabled.
+  - Verified ([m1-commands-vars](../tests/fixtures/m1-commands-vars/NOTES.md)): operator codes
+    `0`–`6` in condition commands; pages use them in the high nibble (reference: djytw).
   - Next: a page condition with another operator.
 - **reference** Constant route bytes `03 03 03 00 03` in the move command.
-  - Reference (WodiLib): a constant header.
-- **reference** Event `unknown1` and page `unknown2`.
-  - Seen (all four fixtures): always `0` and `3`.
-  - Reference (djytw): constants (separator `0`, `3`).
+  - Seen ([m1-routes](../tests/fixtures/m1-routes/NOTES.md)): the same in every move command.
+  - Reference ([WodiLib](formats/references.md#format-descriptions-and-parser-libraries)): a
+    constant header.
+- **reference** Unknown event and page fields: the event byte after its signature, event
+  `unknown1` (after the page count), page `unknown2` (after the command list).
+  - Seen (all fixtures): always `00`, `0` and `3`.
+  - Reference ([djytw](formats/references.md#format-descriptions-and-parser-libraries)):
+    constants (separator `0`, `3`).
+- **reference** Page fields known only from a reference: blend, options bits, shadow graphic,
+  range extension X and Y.
+  - Seen (all fixtures): blend `0`, options `0x23` (editor default) or `0x03`, the others `0`.
+  - Reference
+    ([wolfrpg-map-parser](formats/references.md#format-descriptions-and-parser-libraries),
+    [djytw](formats/references.md#format-descriptions-and-parser-libraries)): blend 0 normal, 1
+    add, 2 multiply, 3 subtract; options 0x01 idle animation, 0x02 move animation, 0x04 fixed
+    direction, 0x08 slip through, 0x10 above hero, 0x20 square hit box, 0x40 half step up.
+  - Next: m1-routes follow-up with those settings changed.
 - **reference** Autotile values in the tile layers.
-  - Reference (djytw): value ≥ 100000 = autotile `value / 100000`; the lower digits give the
-    four corner pieces.
+  - Reference ([djytw](formats/references.md#format-descriptions-and-parser-libraries)): value ≥
+    100000 = autotile `value / 100000`; the lower digits give the four corner pieces.
   - Next: m1-tileset.
+
+### Common events ([formats/common-event.md](formats/common-event.md))
+
+Fixtures: m1-common-events ([NOTES](../tests/fixtures/m1-common-events/NOTES.md), [PROVENANCE](../tests/fixtures/m1-common-events/PROVENANCE.md))
+
+- **reference** Start condition `1` (auto-run), colors 3, 5, 6 and condition operators other
+  than `1` / `2`, not yet saved in a fixture.
+  - Seen ([m1-common-events](../tests/fixtures/m1-common-events/NOTES.md)): the editor's lists,
+    in order (stated by the author).
+  - Reference ([djytw](formats/references.md#format-descriptions-and-parser-libraries),
+    [WodiLib](formats/references.md#format-descriptions-and-parser-libraries)): same codes.
+  - Next: a later fixture that saves them.
+- **partial** DB-reference codes `0` (system DB), `2` (variable DB), `3` (common event) for
+  arguments.
+  - Verified ([m1-common-events](../tests/fixtures/m1-common-events/NOTES.md)): `1` = user DB,
+    third value `1` = "-1 to -3" options.
+  - Reference ([WodiLib](formats/references.md#format-descriptions-and-parser-libraries)):
+    arguments use the same codes as database fields.
+  - Verified ([m1-database-2](../tests/fixtures/m1-database-2/NOTES.md)): `0`, `1`, `2`, `3` on
+    database fields.
+  - Next: an argument referencing the system DB or common events.
+- **open** The description and footer strings.
+  - Seen ([m1-common-events](../tests/fixtures/m1-common-events/NOTES.md)): always empty; no
+    editor box found.
+
 ### Commands ([formats/commands.md](formats/commands.md))
 
-Fixtures: m0-hello ([NOTES](../tests/fixtures/m0-hello/NOTES.md), [PROVENANCE](../tests/fixtures/m0-hello/PROVENANCE.md)) · m1-routes ([NOTES](../tests/fixtures/m1-routes/NOTES.md), [PROVENANCE](../tests/fixtures/m1-routes/PROVENANCE.md)) · m1-common-events ([NOTES](../tests/fixtures/m1-common-events/NOTES.md), [PROVENANCE](../tests/fixtures/m1-common-events/PROVENANCE.md)) · m1-commands-vars ([NOTES](../tests/fixtures/m1-commands-vars/NOTES.md), [PROVENANCE](../tests/fixtures/m1-commands-vars/PROVENANCE.md))
+Fixtures: m0-hello ([NOTES](../tests/fixtures/m0-hello/NOTES.md), [PROVENANCE](../tests/fixtures/m0-hello/PROVENANCE.md)) · m1-routes ([NOTES](../tests/fixtures/m1-routes/NOTES.md), [PROVENANCE](../tests/fixtures/m1-routes/PROVENANCE.md)) · m1-common-events ([NOTES](../tests/fixtures/m1-common-events/NOTES.md), [PROVENANCE](../tests/fixtures/m1-common-events/PROVENANCE.md)) · m1-commands-vars ([NOTES](../tests/fixtures/m1-commands-vars/NOTES.md), [PROVENANCE](../tests/fixtures/m1-commands-vars/PROVENANCE.md)) · m1-database-2 ([NOTES](../tests/fixtures/m1-database-2/NOTES.md), [PROVENANCE](../tests/fixtures/m1-database-2/PROVENANCE.md))
 
-- **partial** Names and arguments of the 32 unnamed codes: 99, 103, 106, 107, 123, 126, 130,
-  140, 150, 151, 160, 161, 162, 170, 171, 172, 174, 175, 176, 179, 180, 202, 211, 212, 213,
-  220, 221, 222, 270, 280, 290, 498.
-  - Verified (m1-common-events): 210, 300 (removed from the list).
-  - Verified (m1-commands-vars): 102, 111, 112, 122, 124, 250, 401, 420, 421, 499 (removed).
-  - Reference (WodiLib): 99 checkpoint, 102 choices, 103 comment, 106 debug text, 107 clear
-    debug text, 111 number condition, 112 string condition, 122 set string, 123 key input,
-    124 set variable+, 126 input control, 130 transfer, 140 sound, 150 picture, 151 screen
-    color, 160 transition with options, 161 prepare transition, 162 run transition, 170 loop,
-    171 break loop, 172 exit event, 174 return to title, 175 end game, 176 continue loop, 179
-    loop N times, 180 wait, 202 wait for movement, 211 reserve common event, 212 label, 213
-    jump to label, 220 save/load, 221 load variable, 222 save variable, 250 DB management, 270
-    party graphic, 280 shake, 290 effect, 401 choice branch, 420 else branch, 421 cancel branch,
-    498 loop end, 499 branch end.
+- **reference** Names and arguments of the 32 unnamed codes in the sample game: 99, 103, 106,
+  107, 123, 126, 130, 140, 150, 151, 160, 161, 162, 170, 171, 172, 174, 175, 176, 179, 180, 202,
+  211, 212, 213, 220, 221, 222, 270, 280, 290, 498.
+  - Reference ([WodiLib](formats/references.md#format-descriptions-and-parser-libraries)): 99
+    checkpoint, 103 comment, 106 debug text, 107 clear debug text, 123 key input, 126 input
+    control, 130 transfer, 140 sound, 150 picture, 151 screen color, 160 transition with
+    options, 161 prepare transition, 162 run transition, 170 loop, 171 break loop, 172 exit
+    event, 174 return to title, 175 end game, 176 continue loop, 179 loop N times, 180 wait, 202
+    wait for movement, 211 reserve common event, 212 label, 213 jump to label, 220 save/load,
+    221 load variable, 222 save variable, 270 party graphic, 280 shake, 290 effect, 498 loop
+    end.
   - Next: m1-commands-flow, m1-commands-media for the argument layouts.
-- **partial** Call arguments of 210/300.
-  - Verified (m1-common-events): byte 0 `0x13` = 3 integer + 1 string argument; the integer
-    arguments follow; `2000001` = return destination.
-  - Reference (WodiLib): byte 0 = string count << 4 | integer count; byte 1 bit `0x10 << n` =
-    string argument `n` is literal text (in the strings), else a string-variable reference in
-    the ints (`0` when literal: the unexplained `0`); byte 3 `1` = return value stored. Fits
-    m1-common-events exactly.
-  - Next: a call passing a string variable instead of text, and one without a return value.
 - **reference** Erase event (173) `-2`.
-  - Seen (m0-hello): `-2, 0` in an autorun event.
-  - Reference (WodiLib): ints = target, fade time; for erase event `-2` = this event (move
-    event differs: `-1` this event, `-2` hero). Fits m0-hello erasing itself.
+  - Seen ([m0-hello](../tests/fixtures/m0-hello/NOTES.md)): `-2, 0` in an autorun event.
+  - Reference ([WodiLib](formats/references.md#format-descriptions-and-parser-libraries)): ints
+    = target, fade time; for erase event `-2` = this event (move event differs: `-1` this event,
+    `-2` hero). Fits m0-hello erasing itself.
   - Next: m1-commands-flow (erase another event, non-zero fade).
-- **partial** Variable-reference scheme.
-  - Verified: `2000000+n` normal variable (m1-routes); `1600000+n` common self variable and
-    `500000+n` common event as the 210 target (m1-common-events).
-  - Verified (m1-commands-vars): `1100000+n` this event's self variable, `3000000+n` string
-    variable, `9000000+n` system variable, `2000000 + 100000·k + n` spare variable set `k`.
-  - Reference (WodiLib): `1000000 + 10·event + n` map event self variable; `1100000+n` this
-    event's self variable (0–9); `2100000+` spare variables; `3000000+n` string variable;
-    `8000000+n` random 0..n; `9000000+n` system variable; `9100000+` event info, `9180000+`
-    hero info, `9180010+` party member info, `9190000+` this event's info; `9900000+n` system
-    string; `15000000+` another common event's self variable; `1000000000+` user DB,
-    `1100000000+` variable DB, `1300000000+` system DB (type, data and field in the digits).
-  - Next: a follow-up referencing another event's self variable, a DB cell and system
-    strings.
-- **partial** Set variable (121) flags beyond operators and "variable in variable" on the target.
-  - Verified (m1-commands-vars): assignment and calculation operators, target flag `0x10`;
-    angle is stored as `0xF9`.
-  - Reference (WodiLib): `0x01` round million, `0x02` real-number calc, `0x04`/`0x08` constant
-    operands, `0x20`/`0x40` "variable in variable" on the operands, byte 2 `0x01` range.
-  - Next: a follow-up with those checkboxes ticked; why angle uses `0xF9`.
-- **partial** Set string (122), choices (102), DB management (250) options not yet saved.
-  - Verified (m1-commands-vars): see [formats/commands.md](formats/commands.md).
-  - Reference (WodiLib): string operators `2`–`0xB`; cancel `1` cannot cancel, `n + 1` = choice
-    `n`; DB code `1` system DB.
-  - Verified (m1-database-2): DB code `1` = system DB.
+- **partial** Call arguments of 210/300.
+  - Verified ([m1-common-events](../tests/fixtures/m1-common-events/NOTES.md)): byte 0 `0x13` =
+    3 integer + 1 string argument; the integer arguments follow; `2000001` = return destination.
+  - Reference ([WodiLib](formats/references.md#format-descriptions-and-parser-libraries)): byte
+    0 = string count << 4 | integer count; byte 1 bit `0x10 << n` = string argument `n` is
+    literal text (in the strings), else a string-variable reference in the ints (`0` when
+    literal: the unexplained `0`); byte 3 `1` = return value stored. Fits m1-common-events
+    exactly.
+  - Next: a call passing a string variable instead of text, and one without a return value.
+- **partial** Variable-reference ranges not yet used in a fixture.
+  - Verified: `2000000+n` normal variable ([m1-routes](../tests/fixtures/m1-routes/NOTES.md));
+    `1600000+n` common self variable and `500000+n` common event as the 210 target
+    ([m1-common-events](../tests/fixtures/m1-common-events/NOTES.md)); `1100000+n` this event's
+    self variable, `3000000+n` string variable, `9000000+n` system variable, `2000000 + 100000·k
+    + n` spare variable set `k`
+    ([m1-commands-vars](../tests/fixtures/m1-commands-vars/NOTES.md)).
+  - Reference ([WodiLib](formats/references.md#format-descriptions-and-parser-libraries)):
+    `1000000 + 10·event + n` map event self variable; `8000000+n` random 0..n; `9100000+` event
+    info, `9180000+` hero info, `9180010+` party member info, `9190000+` this event's info;
+    `9900000+n` system string; `15000000+` another common event's self variable; `1000000000+`
+    user DB, `1100000000+` variable DB, `1300000000+` system DB (type, data and field in the
+    digits).
+  - Next: a follow-up referencing another event's self variable, a DB cell and system strings.
+- **reference** Set variable (121) flags beyond the operators and the target's "variable in
+  variable".
+  - Verified ([m1-commands-vars](../tests/fixtures/m1-commands-vars/NOTES.md)): assignment and
+    calculation operators, target flag `0x10`.
+  - Reference ([WodiLib](formats/references.md#format-descriptions-and-parser-libraries)):
+    `0x01` round million, `0x02` real-number calc, `0x04`/`0x08` constant operands,
+    `0x20`/`0x40` "variable in variable" on the operands, byte 2 `0x01` range.
+  - Next: a follow-up with those checkboxes ticked.
+- **open** Why set variable stores angle as `0xF9` (high nibble F instead of a calculation
+  operator).
+  - Seen ([m1-commands-vars](../tests/fixtures/m1-commands-vars/NOTES.md)): only angle has it;
+    it takes slope X and Y as its operands.
+- **reference** Set string (122) sources and operators beyond text / string variable / number
+  and `=` / `+=`.
+  - Reference ([WodiLib](formats/references.md#format-descriptions-and-parser-libraries)):
+    operators `2` copy first line … `0xB` cut after.
+  - Next: follow-ups as needed by the sample game's usage.
+- **reference** Choice (102) cancel settings other than `0` (own branch) and `3` (choice 2).
+  - Reference ([WodiLib](formats/references.md#format-descriptions-and-parser-libraries)): `1`
+    cannot cancel, `n + 1` = same as choice `n`.
+  - Next: follow-ups as needed by the sample game's usage.
+- **partial** DB management (250) flag bits other than the DB, direction and name bits.
+  - Verified ([m1-commands-vars](../tests/fixtures/m1-commands-vars/NOTES.md)): DB codes `0`
+    variable, `2` user; `0x10` DB → variable; names `0x01`/`0x02`/`0x04`.
+  - Verified ([m1-database-2](../tests/fixtures/m1-database-2/NOTES.md)): DB code `1` = system
+    DB.
   - Next: follow-ups as needed by the sample game's usage.
 
 ### Databases ([formats/database.md](formats/database.md))
 
-Fixtures: m1-database ([NOTES](../tests/fixtures/m1-database/NOTES.md), [PROVENANCE](../tests/fixtures/m1-database/PROVENANCE.md)) · m1-database-2 ([NOTES](../tests/fixtures/m1-database-2/NOTES.md), [PROVENANCE](../tests/fixtures/m1-database-2/PROVENANCE.md)) · m1-common-events ([NOTES](../tests/fixtures/m1-common-events/NOTES.md), [PROVENANCE](../tests/fixtures/m1-common-events/PROVENANCE.md))
+Fixtures: m1-database ([NOTES](../tests/fixtures/m1-database/NOTES.md), [PROVENANCE](../tests/fixtures/m1-database/PROVENANCE.md)) · m1-database-2 ([NOTES](../tests/fixtures/m1-database-2/NOTES.md), [PROVENANCE](../tests/fixtures/m1-database-2/PROVENANCE.md))
 
 - **reference** Each field's 5-byte record (always `01 00 00 00 00`).
-  - Reference (WodiLib): the field memo (項目メモ), a string; empty in our fixtures.
-  - Seen (m1-database-2): still constant; the author found no per-field memo box in the 2.2961
-    editor (the memo went into the type memo).
+  - Reference ([WodiLib](formats/references.md#format-descriptions-and-parser-libraries)): the
+    field memo (項目メモ), a string; empty in our fixtures.
+  - Seen ([m1-database-2](../tests/fixtures/m1-database-2/NOTES.md)): still constant; the author
+    found no per-field memo box in the 2.2961 editor (the memo went into the type memo).
   - Next: another editor version, or a sample-game record that differs.
 - **reference** Data-ID setting `30000 + t`.
-  - Verified (m1-database): `0` default, `1` first string field, `20000 + t` user DB type `t`.
-  - Seen (sample): `2`, `30000`.
-  - Reference (WodiLib): `2` = same as the previous type; `10000 + t` system DB, `30000 + t`
-    variable DB.
-  - Verified (m1-database-2): `2`, `10000 + t`, `20000 + t` (`t` = 3).
+  - Seen (sample): `30000`.
+  - Reference ([WodiLib](formats/references.md#format-descriptions-and-parser-libraries)):
+    variable DB type `t`.
   - Next: a fixture syncing a type with the variable DB.
 - **open** Each table's `-2`; the version byte `C1` in 3.x.
   - Next: a 3.x database.
 
 ### `Game.dat`
 
-Fixtures: m0-hello ([NOTES](../tests/fixtures/m0-hello/NOTES.md), [PROVENANCE](../tests/fixtures/m0-hello/PROVENANCE.md)) · m1-routes ([NOTES](../tests/fixtures/m1-routes/NOTES.md), [PROVENANCE](../tests/fixtures/m1-routes/PROVENANCE.md))
+Fixtures: m0-hello ([NOTES](../tests/fixtures/m0-hello/NOTES.md), [PROVENANCE](../tests/fixtures/m0-hello/PROVENANCE.md)) · m1-routes ([NOTES](../tests/fixtures/m1-routes/NOTES.md), [PROVENANCE](../tests/fixtures/m1-routes/PROVENANCE.md)) · m1-database-2 ([NOTES](../tests/fixtures/m1-database-2/NOTES.md), [PROVENANCE](../tests/fixtures/m1-database-2/PROVENANCE.md))
 
-- **open** The scrambled region: plain obfuscation (allowed to decode) or tied to Pro
-  protection (forbidden by hard rule 5)?
+- **open** The scrambled region: plain obfuscation (allowed to decode) or tied to Pro protection
+  (forbidden by hard rule 5)?
+  - Seen ([m1-database-2](../tests/fixtures/m1-database-2/NOTES.md)): changing only the title
+    rewrote most bytes after it; one `u32` after the title holds the file size minus 1.
 - **open** The string after `0000-0000` that changes when packing (`WLFRPrO!…`).
-  - Seen (m0-hello): 10 bytes before packing, 31 bytes after.
+  - Seen ([m0-hello](../tests/fixtures/m0-hello/NOTES.md)): 10 bytes before packing, 31 bytes
+    after.
+
+### Archives (`.wolf`)
+
+Fixtures: m0-hello ([NOTES](../tests/fixtures/m0-hello/NOTES.md), [PROVENANCE](../tests/fixtures/m0-hello/PROVENANCE.md))
+
+- **open** Contents of `archived/Data.wolf` (DXLib archive header, version 8).
+  - Next: the M2 archive reader lists it; expected to hold only the files in `Data/`.
 
 ### Runtime behavior
 
 Fixtures: m0-hello ([NOTES](../tests/fixtures/m0-hello/NOTES.md), [PROVENANCE](../tests/fixtures/m0-hello/PROVENANCE.md))
 
 - **partial** Which `.project` files the runtime requires.
-  - Verified (m0-hello): `SysDatabase.project` is required.
+  - Verified ([m0-hello](../tests/fixtures/m0-hello/NOTES.md)): `SysDatabase.project` is
+    required.
   - Next: start the PC runtime without `DataBase.project` and `CDataBase.project`.
 - **partial** `Text_Pause` frame count.
-  - Verified (m0-hello): frames are 15 px high.
-  - Seen: 6 frames inferred from the 90 px image.
+  - Verified ([m0-hello](../tests/fixtures/m0-hello/NOTES.md)): frames are 15 px high.
+  - Seen ([m0-hello](../tests/fixtures/m0-hello/NOTES.md)): 6 frames inferred from the 90 px
+    image.
 
 ### Encodings
 
@@ -226,6 +304,9 @@ One line per question: answer, fixture, doc.
   options value; file load `1` with "skip folder name" ticked; data-ID settings `2` and
   `10000 + t`; DB management (250) DB code `1` = system DB — m1-database-2 —
   [formats/database.md](formats/database.md), [formats/commands.md](formats/commands.md).
+- DB management (250) did not offer V7 as a destination because the normal-variable name list
+  (system DB type 14) had only V0–V6; adding names makes more variables available —
+  m1-database-2 — [formats/database.md](formats/database.md).
 
 ## Real-game check
 

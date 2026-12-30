@@ -71,16 +71,10 @@ Type 14 通常変数名 (normal variable names) has 9 rows instead of 7: the aut
 - The editor stores normal-variable names as system DB type 14 rows and adds rows as more
   variables are made available.
 
-## Open questions
+## Raised here
 
-Tracked as in [docs/M1_BACKLOG.md](../../../docs/M1_BACKLOG.md#open-questions): status tag
-(**open** / **partial** / **reference**), sub-bullets newest last with their source.
+Questions this fixture raised. Status and progress are tracked only in the backlog
+([M1_BACKLOG.md](../../../docs/M1_BACKLOG.md#open-questions)).
 
-- **reference** The per-field 5-byte record.
-  - Seen (this fixture): `01 00 00 00 00` for every field; no per-field memo box found in the
-    editor (author).
-  - Reference (WodiLib): the field memo (項目メモ).
-  - Next: check another editor version, or the sample game's records if any differ.
-- **reference** Data-ID setting for the variable DB (`30000 + t`).
-  - Reference (WodiLib): `30000 + t`.
-  - Next: a later fixture syncing a type with variable DB `party`.
+- [The per-field 5-byte record](../../../docs/M1_BACKLOG.md#databases-formatsdatabasemd)
+- [Data-ID setting `30000 + t`](../../../docs/M1_BACKLOG.md#databases-formatsdatabasemd)

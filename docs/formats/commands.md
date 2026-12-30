@@ -7,6 +7,9 @@ Parser: `crates/wolf-formats/src/command.rs`.
 Other community references, not yet used here: [references.md](references.md). WodiLib and
 wolf-rpg-formats describe most command codes; check them first when naming a new code.
 
+Open questions about commands: [M1_BACKLOG.md](../M1_BACKLOG.md#commands-formatscommandsmd); a
+row whose status is "reference" links there.
+
 ## Generic layout
 
 Verified against `tests/fixtures/m0-hello` (editor 2.2961). Every command has the same shape, so
@@ -44,7 +47,7 @@ else is verified in the named fixture, with the settings stated by the author.
 | 121 | 4: target, operand 1, operand 2, flags | none | set variable; see [Set variable](#set-variable-121) | m1-routes, m1-common-events, m1-commands-vars |
 | 122 | 2 or 3: target, flags, source variable | text source | set string; see [Set string](#set-string-122) | m1-commands-vars |
 | 124 | 4: target, kind, subject, field | none | set variable+; `0x1000` = character info, subject `-2` hero / `-1` this event, field `0` X, `4` height above ground | m1-commands-vars |
-| 173 | 2: `-2, 0` | none | erase event (reference: target, fade time; `-2` = this event) | m0-hello |
+| 173 | 2: `-2, 0` | none | erase event (reference: target, fade time; `-2` = this event) ([open](../M1_BACKLOG.md#commands-formatscommandsmd)) | m0-hello |
 | 201 | 1: target | none | move event; target `-2` = the hero (verified in the editor); terminator 1 and a route follow | m1-routes |
 | 210 | 1: common event, then the call arguments (below) | 2: `""`, string argument | call common event (by number); `500000 + id` = common event `id` | m1-common-events |
 | 250 | 5: type, data, field, flags, variable | 4: `""`, type, data, field names | DB management; see [DB management](#db-management-250) | m1-commands-vars |
@@ -64,10 +67,10 @@ Ints: target, operand 1, operand 2, flags. Flags, by byte:
 | Byte | Bits | Meaning | Status |
 |---|---|---|---|
 | 0 | `0x10` | "variable in variable" on the target (V[V0]) | verified |
-| 0 | `0x01` round million, `0x02` real-number calc, `0x04`/`0x08` operand 1/2 is a constant, `0x20`/`0x40` "variable in variable" on operand 1/2 | | reference |
+| 0 | `0x01` round million, `0x02` real-number calc, `0x04`/`0x08` operand 1/2 is a constant, `0x20`/`0x40` "variable in variable" on operand 1/2 | | reference ([open](../M1_BACKLOG.md#commands-formatscommandsmd)) |
 | 1 | low nibble | assignment operator, in the editor's order: `0` =, `1` +=, `2` −=, `3` ×=, `4` ÷=, `5` %=, `6` lower bound, `7` upper bound, `8` absolute value, `0xA` sin ×1000, `0xB` cos ×1000; angle ×10 from slope X, Y is stored as `0xF9` (whole byte) | verified |
 | 1 | high nibble | calculation operator between the operands: `0` +, `1` −, `2` ×, `3` ÷, `4` %, `5` bitwise AND, `6` random (operand 1 to operand 2) | verified |
-| 2 | `0x01` | range target | reference |
+| 2 | `0x01` | range target | reference ([open](../M1_BACKLOG.md#commands-formatscommandsmd)) |
 
 Constant operands below the variable ranges need no flag (`V0 = 5` is `2000000, 5, 0, 0`).
 

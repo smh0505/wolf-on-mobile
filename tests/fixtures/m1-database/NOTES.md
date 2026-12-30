@@ -69,24 +69,12 @@ are `hero` and `mage`.
   `.project`.
 - Each field's 5-byte record is `01 00 00 00 00` for every field here.
 
-## Open questions
+## Raised here
 
-Tracked as in [docs/M1_BACKLOG.md](../../../docs/M1_BACKLOG.md#open-questions): status tag
-(**open** / **partial** / **reference**), sub-bullets newest last with their source. When one is
-solved, it moves to "What this fixture established" (or to the fixture that solved it) and to the
-backlog's Resolved section.
+Questions this fixture raised. Status and progress are tracked only in the backlog
+([M1_BACKLOG.md](../../../docs/M1_BACKLOG.md#open-questions)).
 
-- **reference** Data-ID setting `30000` (sample game).
-  - Reference (WodiLib): `2` = same as the previous type; `10000 + t` system DB, `20000 + t`
-    user DB (verified here), `30000 + t` variable DB.
-  - Verified (m1-database-2): `2`, `10000 + t`, `20000 + t` with `t` = 3.
-  - Next: a fixture syncing with the variable DB.
-- **reference** The per-field 5-byte record.
-  - Seen (this fixture): always `01 00 00 00 00`.
-  - Reference (WodiLib): the field memo (項目メモ), an empty string here.
-  - Seen (m1-database-2): still constant; the author found no per-field memo box in 2.2961.
-
-Solved by a later fixture:
-
-- DB-reference codes `0` system, `1` user, `3` common event and the options value; the
-  file-load int argument `1` with the checkbox ticked — m1-database-2.
+- [DB-reference codes for the user and system DB and the options value — resolved in m1-database-2](../../../docs/M1_BACKLOG.md#resolved)
+- [File-load int argument with "skip folder name on save" ticked — resolved in m1-database-2](../../../docs/M1_BACKLOG.md#resolved)
+- [Data-ID setting `30000 + t`](../../../docs/M1_BACKLOG.md#databases-formatsdatabasemd)
+- [The per-field 5-byte record](../../../docs/M1_BACKLOG.md#databases-formatsdatabasemd)

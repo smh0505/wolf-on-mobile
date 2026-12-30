@@ -28,6 +28,9 @@ parser does not read; the PC runtime starts without them (m0-hello NOTES.md).
 
 Other community references, not yet used for this file: [references.md](references.md).
 
+Open questions about this format: [M1_BACKLOG.md](../M1_BACKLOG.md#databases-formatsdatabasemd);
+rows whose status is not "verified" link there.
+
 All integers little-endian. Strings: `u32` length including NUL, then bytes.
 
 ## `.project`
@@ -44,7 +47,7 @@ No signature.
 | string | note | verified | the type memo |
 | u32 + bytes | special-setting block | verified | always 100 bytes, one per possible field slot; unused slots are 0. Values below |
 | u32 | count = field count | verified | |
-| field count × 5 bytes | per-field record | verified size | `01 00 00 00 00` for every field seen (m1-database, m1-database-2, all 1,613 sample-game fields). The community parser reads this as an opaque blob with its own count; WodiLib reads it as the field memo, but the 2.2961 editor shows no per-field memo box |
+| field count × 5 bytes | per-field record | verified size ([open](../M1_BACKLOG.md#databases-formatsdatabasemd)) | `01 00 00 00 00` for every field seen (m1-database, m1-database-2, all 1,613 sample-game fields). The community parser reads this as an opaque blob with its own count; WodiLib reads it as the field memo, but the 2.2961 editor shows no per-field memo box |
 | u32 | count = field count | verified | the community parser discards it; equal to the field count in every type |
 | per field: u32 + strings | string arguments | verified | by special setting, below |
 | u32 | count = field count | verified | |
@@ -74,8 +77,8 @@ reported instead of shifting every later field.
 | u8 | version byte | verified | `C1` in 2.2961 |
 | u32 | table count | verified | equals the `.project` type count |
 | per table | | | |
-| i32 | (field) | unknown | `-2` in every table |
-| u32 | data-ID setting (データIDの設定方法) | partly verified | `0` default; `1` sync with the first string field; `2` same as the previous type; `10000 + t` system DB type `t`; `20000 + t` user DB type `t` (verified). Reference (WodiLib): `30000 + t` variable DB, also seen in the sample game |
+| i32 | (field) | unknown ([open](../M1_BACKLOG.md#databases-formatsdatabasemd)) | `-2` in every table |
+| u32 | data-ID setting (データIDの設定方法) | partly verified ([open](../M1_BACKLOG.md#databases-formatsdatabasemd)) | `0` default; `1` sync with the first string field; `2` same as the previous type; `10000 + t` system DB type `t`; `20000 + t` user DB type `t` (verified). Reference (WodiLib): `30000 + t` variable DB, also seen in the sample game |
 | u32 | field count | verified | |
 | field count × u32 | field codes | verified | `1000 + i` = the i-th integer of the row, `2000 + i` = the i-th string |
 | u32 | row count | verified | equals the `.project` data name count |
@@ -87,10 +90,3 @@ reported instead of shifting every later field.
 With data-ID setting `1` the editor shows the first string field as row names, but the
 `.project` row names are not reliably updated (m1-database: empty for `items`, filled for
 `party`; m1-database-2: filled for `refs`). Readers take them from the first string field (`TableData::row_name`).
-
-## Open questions
-
-- The per-field 5-byte record (constant so far; no per-field memo in the 2.2961 editor).
-- Data-ID setting `30000 + t` (reference: variable DB).
-- The `-2` per table.
-- What 3.x writes in the version byte.

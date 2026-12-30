@@ -86,23 +86,13 @@ uv run --no-project --with pillow tests/fixtures/tools/generate_assets.py tests/
 
 Output is deterministic; the committed PNGs equal the script's output.
 
-## Open questions
+## Raised here
 
-Tracked as in [docs/M1_BACKLOG.md](../../../docs/M1_BACKLOG.md#open-questions): status tag
-(**open** / **partial** / **reference**), sub-bullets newest last with their source. When one is
-solved, it moves to "What this fixture established" (or to the fixture that solved it) and to the
-backlog's Resolved section.
+Questions this fixture raised. Status and progress are tracked only in the backlog
+([M1_BACKLOG.md](../../../docs/M1_BACKLOG.md#open-questions)).
 
-- **reference** Code 173 args `-2, 0`.
-  - Reference (WodiLib): erase event; target `-2` = this event, `0` = fade time.
-  - Next: m1-commands-flow.
-- **partial** Which `.project` files the runtime requires.
-  - Verified (this fixture): `SysDatabase.project` is required.
-  - Next: start the PC runtime without `DataBase.project` and `CDataBase.project`.
-- **partial** `Text_Pause` frame count.
-  - Verified (this fixture): frames are 15 px high.
-  - Seen (this fixture): 6 frames inferred from the 90 px image.
-- **open** The `Game.dat` string after `0000-0000` that changes when packing (`WLFRPrO!…`).
-  - Seen (this fixture): 10 bytes before packing, 31 bytes after.
-- **open** Contents of `archived/Data.wolf` (DXLib archive header, version 8).
-  - Next: M2 archive reader lists it; expected to hold only the files in `Data/`.
+- [Erase event (173) `-2`](../../../docs/M1_BACKLOG.md#commands-formatscommandsmd)
+- [Which `.project` files the runtime requires](../../../docs/M1_BACKLOG.md#runtime-behavior)
+- [`Text_Pause` frame count](../../../docs/M1_BACKLOG.md#runtime-behavior)
+- [The `Game.dat` string after `0000-0000` that changes when packing](../../../docs/M1_BACKLOG.md#gamedat)
+- [Contents of `archived/Data.wolf`](../../../docs/M1_BACKLOG.md#archives-wolf)

@@ -39,19 +39,12 @@ Settings as entered in the editor (stated by the author), and the values they pr
   skip-if-blocked ticked; so `0x01` repeat, `0x02` skip if blocked (on by default).
 - Condition operator byte: `0x20` unused, `0x11` for "≥".
 
-## Open questions
+## Raised here
 
-Tracked as in [docs/M1_BACKLOG.md](../../../docs/M1_BACKLOG.md#open-questions): status tag
-(**open** / **partial** / **reference**), sub-bullets newest last with their source. When one is
-solved, it moves to "What this fixture established" (or to the fixture that solved it) and to the
-backlog's Resolved section.
+Questions this fixture raised. Status and progress are tracked only in the backlog
+([M1_BACKLOG.md](../../../docs/M1_BACKLOG.md#open-questions)).
 
-- **reference** Route bytes `03 03 03 00 03`.
-  - Reference (WodiLib): a constant header.
-- **partial** Page condition operators other than ≥.
-  - Verified (this fixture): `0x20` unused, `0x11` = ≥ enabled.
-  - Verified (m1-commands-vars): the operator codes `0`–`6` in condition commands; pages use
-    them in the high nibble (reference: djytw).
-  - Next: a page condition with another operator.
+- [Constant route bytes `03 03 03 00 03`](../../../docs/M1_BACKLOG.md#maps-formatsmpsmd)
+- [Page condition operators other than ≥](../../../docs/M1_BACKLOG.md#maps-formatsmpsmd)
 
 No `archived/` or `reference.png` for this fixture yet.

@@ -9,7 +9,7 @@ All authored fixtures so far were made in WOLF RPG Editor 2.2961 (Japanese origi
 base system. Each one copies the previous fixture's data and adds one feature area, so later
 fixtures also contain the earlier content. Read a fixture's `NOTES.md` before changing a test
 that uses it: it holds the settings as entered in the editor, the values on disk, what the
-fixture established and its open questions.
+fixture established and the questions it raised.
 
 | Fixture | Based on | What it covers | Extras | Used by | Docs |
 |---|---|---|---|---|---|
@@ -106,8 +106,9 @@ Names are short and feature-based: `m0-hello`, `var-ops`, `picture-blend`, `save
 3. Build only the content the tests need, with our own or CC0 assets.
 4. Save `Data/`, then make the packed distribution data into `archived/`.
 5. Write `NOTES.md` with the values tests assert (map size, event positions, texts, variables),
-   what the fixture established, and its open questions, tracked like the backlog's (status
-   tag, sub-bullets with sources; see [docs/M1_BACKLOG.md](../../docs/M1_BACKLOG.md#open-questions)).
-   Link the fixture's `NOTES.md` and `PROVENANCE.md` from the backlog sections it informs.
+   what the fixture established, and "Raised here": one linked line per question it raised.
+   The questions themselves go in [docs/M1_BACKLOG.md](../../docs/M1_BACKLOG.md#open-questions)
+   (extend an existing bullet rather than adding a duplicate). Link the fixture's `NOTES.md` and
+   `PROVENANCE.md` from the backlog sections it informs.
 6. Write `PROVENANCE.md` covering every file.
 7. Check that `Game.exe` and other editor files did not sneak into the folder.

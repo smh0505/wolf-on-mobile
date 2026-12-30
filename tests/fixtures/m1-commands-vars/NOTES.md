@@ -117,25 +117,14 @@ indent deeper and end with code 0.
   skip if unable to move; the author ticked the first and third, so `0x04` wait, `0x01`
   repeat, `0x02` skip (`0x06`).
 
-## Open questions
+## Raised here
 
-Tracked as in [docs/M1_BACKLOG.md](../../../docs/M1_BACKLOG.md#open-questions): status tag
-(**open** / **partial** / **reference**), sub-bullets newest last with their source. When one is
-solved, it moves to "What this fixture established" (or to the fixture that solved it) and to the
-backlog's Resolved section.
+Questions this fixture raised. Status and progress are tracked only in the backlog
+([M1_BACKLOG.md](../../../docs/M1_BACKLOG.md#open-questions)).
 
-- **open** Why angle is stored as `0xF9` (high nibble F instead of a calculation operator).
-  - Seen (this fixture): only angle has it; it takes slope X and Y as its operands.
-- **reference** Set variable flags `0x01` round million, `0x02` real-number calc, `0x04` /
-  `0x08` constant operands, `0x20` / `0x40` "variable in variable" on the operands; byte 2
-  `0x01` range target.
-  - Reference (WodiLib).
-  - Next: a follow-up with those checkboxes ticked.
-- **partial** Set string sources and operators beyond `=` / `+=` and text / string variable /
-  number.
-  - Reference (WodiLib): operators `2` copy first line … `0xB` cut after.
-- **partial** Choice branch numbering from 2, and cancel settings other than `0` and `3`.
-  - Reference (WodiLib): cancel `0x10` = cannot cancel, `0x20` + n = choice n.
-- **partial** DB management: the system DB code, the other flag bits, and why V7 was not
-  offered as the count destination.
-  - Reference (WodiLib): system DB `0x01`.
+- [Why angle is stored as `0xF9`](../../../docs/M1_BACKLOG.md#commands-formatscommandsmd)
+- [Set variable (121) flags beyond the operators](../../../docs/M1_BACKLOG.md#commands-formatscommandsmd)
+- [Set string (122) sources and operators](../../../docs/M1_BACKLOG.md#commands-formatscommandsmd)
+- [Choice (102) cancel settings](../../../docs/M1_BACKLOG.md#commands-formatscommandsmd)
+- [DB management (250) flag bits (the system DB code was resolved in m1-database-2)](../../../docs/M1_BACKLOG.md#commands-formatscommandsmd)
+- [Why V7 was not offered as the 250 count destination — resolved in m1-database-2](../../../docs/M1_BACKLOG.md#resolved)

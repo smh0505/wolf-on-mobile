@@ -75,24 +75,12 @@ The editor's lists, in order (stated by the author):
 - Code 210 = call common event by number, target `500000 + id`; code 300 = call by name, the
   name in the first string. Both take the same argument ints.
 
-## Open questions
+## Raised here
 
-Tracked as in [docs/M1_BACKLOG.md](../../../docs/M1_BACKLOG.md#open-questions): status tag
-(**open** / **partial** / **reference**), sub-bullets newest last with their source. When one is
-solved, it moves to "What this fixture established" (or to the fixture that solved it) and to the
-backlog's Resolved section.
+Questions this fixture raised. Status and progress are tracked only in the backlog
+([M1_BACKLOG.md](../../../docs/M1_BACKLOG.md#open-questions)).
 
-- **reference** Start condition `1` (auto-run), colors 3, 5, 6 and condition operators other
-  than `1` / `2`.
-  - Seen (this fixture): the editor's lists, in order (stated by the author).
-  - Reference (djytw, WodiLib): same codes.
-  - Next: a later fixture that saves them.
-- **partial** DB-reference argument codes.
-  - Verified (this fixture): `1` = user DB, third value `1` = "-1 to -3" options.
-  - Reference (WodiLib): `0` system DB, `2` variable DB, `3` common event.
-  - Next: database follow-up fixture.
-- **partial** Call-argument flags of 210/300 and the `0` before the return destination.
-  - Verified (this fixture): low byte `0x13` = 3 integer + 1 string argument.
-  - Reference (WodiLib): byte 1 `0x10` = string argument 1 is literal text, so its int slot
-    is `0`; byte 3 `1` = return value stored.
-  - Next: a call passing a string variable, and one without a return value.
+- [Start condition `1`, colors 3, 5, 6 and the other condition operators](../../../docs/M1_BACKLOG.md#common-events-formatscommon-eventmd)
+- [DB-reference codes `0`, `2`, `3` for arguments](../../../docs/M1_BACKLOG.md#common-events-formatscommon-eventmd)
+- [The description and footer strings](../../../docs/M1_BACKLOG.md#common-events-formatscommon-eventmd)
+- [Call-argument flags of 210/300](../../../docs/M1_BACKLOG.md#commands-formatscommandsmd)

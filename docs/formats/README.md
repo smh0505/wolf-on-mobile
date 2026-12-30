@@ -29,8 +29,10 @@ Not yet documented (planned in [M1_BACKLOG.md](../M1_BACKLOG.md#tasks)): `TileSe
     checked against our files;
   - **unknown**: not understood yet.
 - Write the editor version a fact was verified against (2.2961 so far).
-- Open questions live in the backlog ([M1_BACKLOG.md](../M1_BACKLOG.md#open-questions)) with
-  their status and sources; when one is solved, its answer goes here.
+- Open questions live only in the backlog ([M1_BACKLOG.md](../M1_BACKLOG.md#open-questions)),
+  with their status and sources. Format docs have no open-questions section: a row whose status is
+  not "verified" links to its backlog section, and the sources part names that section. When one
+  is solved, its answer goes here.
 
 ## Adding a format document
 

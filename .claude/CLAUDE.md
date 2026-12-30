@@ -105,9 +105,11 @@ The host machine is Windows; the Bash tool runs Git Bash. Use `./gradlew` from B
   status tag (open / partial / reference) and sub-bullets, newest last, naming the source
   (`Verified (<fixture>)`, `Reference (<project>)`, `Seen (...)`, `Next:`). When a fixture
   solves one, put the answer in `docs/formats/`, list it in the fixture's `NOTES.md`, and move
-  the bullet to the backlog's "Resolved" section. Each fixture's `NOTES.md` tracks its own open
-  questions the same way, and the backlog sections link the `NOTES.md` and `PROVENANCE.md` of
-  the fixtures they draw on. Rules: [docs/M1_BACKLOG.md](../docs/M1_BACKLOG.md).
+  the bullet to the backlog's "Resolved" section. The backlog is the only place a question's
+  status lives: one bullet per question (extend an existing one, never add a duplicate); format
+  docs only link to it, and a fixture's `NOTES.md` lists the questions it raised under "Raised
+  here", one linked line each. Backlog sections link the `NOTES.md` and `PROVENANCE.md` of the
+  fixtures they draw on. Rules: [docs/M1_BACKLOG.md](../docs/M1_BACKLOG.md).
 - **Unknown commands.** Decoding must never fail on an unknown command code: keep it as
   `Command::Unknown` with raw ints/strings. At runtime, log once and record it in the compat report.
 - **Determinism.** No wall-clock time, `HashMap` iteration order, or thread scheduling may affect

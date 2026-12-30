@@ -13,6 +13,9 @@ Parser: `crates/wolf-formats/src/map.rs`.
 
 Other community references, not yet used for this file: [references.md](references.md).
 
+Open questions about this format: [M1_BACKLOG.md](../M1_BACKLOG.md#maps-formatsmpsmd); rows
+whose status is not "verified" link there.
+
 Status column: **verified** = matches a committed fixture; **sample** = only seen in the sample
 game; **reference** = from the community parser, not
 yet present in a fixture; **unknown** = read and kept, meaning not known.
@@ -27,8 +30,8 @@ bytes (Shift-JIS in 2.x). Verified.
 | Size | Field | Status | Notes |
 |---|---|---|---|
 | 20 | signature | verified | `00`×10, `"WOLFM"`, `00`×5 |
-| 5 | header bytes | unknown | `64 00 00 00 65` in 2.2961; candidate for version detection |
-| string | header string | unknown | `なし` ("none") in m0-hello. The community parser skips it as an opaque length-prefixed block |
+| 5 | header bytes | unknown ([open](../M1_BACKLOG.md#maps-formatsmpsmd)) | `64 00 00 00 65` in 2.2961; candidate for version detection |
+| string | header string | unknown ([open](../M1_BACKLOG.md#maps-formatsmpsmd)) | `なし` ("none") in m0-hello. The community parser skips it as an opaque length-prefixed block |
 | u32 | tileset number | verified | 0 |
 | u32 | width | verified | tiles |
 | u32 | height | verified | tiles |
@@ -40,20 +43,20 @@ bytes (Shift-JIS in 2.x). Verified.
 Tile layers are stored **column by column**: cell (x, y) is at index `x * height + y` (verified
 against `reference.png`). Values in the bottom layer index the base tileset image (0 = first
 16×16 tile, row-major across the 8-tile-wide image). Empty cells in the upper layers hold
-`100000`. Autotile values are not yet covered.
+`100000`. Autotile values are not yet covered ([open](../M1_BACKLOG.md#maps-formatsmpsmd)).
 
 ### Event
 
 | Size | Field | Status | Notes |
 |---|---|---|---|
 | 4 | signature `6F 39 30 00` | verified | |
-| 1 | (byte) | unknown | `00` |
+| 1 | (byte) | unknown ([open](../M1_BACKLOG.md#maps-formatsmpsmd)) | `00` |
 | u32 | event id | verified | |
 | string | name | verified | empty in m0-hello |
 | u32 | x | verified | tiles |
 | u32 | y | verified | tiles |
 | u32 | page count | verified | |
-| u32 | (field) | unknown | `0` |
+| u32 | (field) | unknown ([open](../M1_BACKLOG.md#maps-formatsmpsmd)) | `0` |
 | pages | | verified | `page count` times |
 | u8 | event end `0x70` | verified | |
 
@@ -64,28 +67,28 @@ against `reference.png`). Values in the bottom layer index the base tileset imag
 | 1 | page marker `0x79` | verified | |
 | i32 | graphic tile | verified | tileset tile used as the event's graphic; `-1` = none. The community parser treats these 4 bytes as a fixed `FF FF FF FF` signature, which fails on such pages |
 | string | graphic file | verified | empty = none |
-| u8 | graphic direction/row | unknown | `2` for no graphic. The community parser decodes `(b >> 1) - 1` without explanation |
-| u8 | graphic frame/column | unknown | `1` |
+| u8 | graphic direction/row | unknown ([open](../M1_BACKLOG.md#maps-formatsmpsmd)) | `2` for no graphic. The community parser decodes `(b >> 1) - 1` without explanation |
+| u8 | graphic frame/column | unknown ([open](../M1_BACKLOG.md#maps-formatsmpsmd)) | `1` |
 | u8 | opacity | verified | `255` |
-| u8 | blend | reference | 0 normal, 1 add, 2 multiply, 3 subtract |
+| u8 | blend | reference ([open](../M1_BACKLOG.md#maps-formatsmpsmd)) | 0 normal, 1 add, 2 multiply, 3 subtract |
 | u8 | trigger | verified (1) | 0 confirm key, **1 autorun**, 2 parallel, 3 player touch, 4 event touch |
-| 4 × u8 | condition operators | partly verified | `0x20` unused, `0x11` = "≥" (m1-routes); full table open. Community parser uses the high nibble |
+| 4 × u8 | condition operators | partly verified ([open](../M1_BACKLOG.md#maps-formatsmpsmd)) | `0x20` unused, `0x11` = "≥" (m1-routes); full table open. Community parser uses the high nibble |
 | 4 × i32 | condition variables | verified | `2000000` = normal variable 0; `1000000` in unused slots |
 | 4 × i32 | condition values | verified | |
 | u8 | animation speed | verified | `3` (editor default) |
 | u8 | move speed | verified | `3` |
 | u8 | move frequency | verified | `3` |
 | u8 | move type | verified (0, 1) | 0 none, 1 custom, 2 random, 3 approach hero |
-| u8 | options | reference | `0x23` default. Bits: 0x01 idle anim, 0x02 move anim, 0x04 fixed direction, 0x08 slip through, 0x10 above hero, 0x20 square hit box, 0x40 half step up |
+| u8 | options | reference ([open](../M1_BACKLOG.md#maps-formatsmpsmd)) | `0x23` default. Bits: 0x01 idle anim, 0x02 move anim, 0x04 fixed direction, 0x08 slip through, 0x10 above hero, 0x20 square hit box, 0x40 half step up |
 | u8 | route options | verified | `0x01` repeat, `0x02` skip if blocked; default `2`, `3` with both ticked |
 | u32 | move route length | verified | |
 | moves | move route | verified | see below |
 | u32 | command count | verified | |
 | commands | command list | verified | see [commands.md](commands.md) |
-| u32 | (field) | unknown | `3` |
-| u8 | shadow graphic | reference | |
-| u8 | range extension x | reference | |
-| u8 | range extension y | reference | |
+| u32 | (field) | unknown ([open](../M1_BACKLOG.md#maps-formatsmpsmd)) | `3` |
+| u8 | shadow graphic | reference ([open](../M1_BACKLOG.md#maps-formatsmpsmd)) | |
+| u8 | range extension x | reference ([open](../M1_BACKLOG.md#maps-formatsmpsmd)) | |
+| u8 | range extension y | reference ([open](../M1_BACKLOG.md#maps-formatsmpsmd)) | |
 | u8 | page end `0x7A` | verified | |
 
 ### Move route step
@@ -110,16 +113,7 @@ A command whose terminator byte is `1` (seen on code 201, "move event") is follo
 
 | Size | Field | Status | Notes |
 |---|---|---|---|
-| 5 | (bytes) | reference | `03 03 03 00 03` in m1-routes and the sample game; a constant header per WodiLib |
+| 5 | (bytes) | reference ([open](../M1_BACKLOG.md#maps-formatsmpsmd)) | `03 03 03 00 03` in m1-routes and the sample game; a constant header per WodiLib |
 | u8 | flags | verified | the dialog's checkboxes: `0x04` wait until completed, `0x01` repeat action, `0x02` skip if unable to move. m1-routes: wait + skip ticked = `06` (stated by the author, recorded in m1-commands-vars/NOTES.md); the sample game uses `02` |
 | u32 | step count | verified | |
 | steps | | verified | as above |
-
-## Open questions
-
-- Meaning of the 5 header bytes and the header string; what 3.x writes there.
-- Graphic direction/frame encoding. The condition operator table is verified for commands
-  (see [commands.md](commands.md#conditions-111-112)); pages use it in the high nibble.
-- The constant route bytes inside the "move event" command (reference only).
-- Unknown event and page fields.
-- Autotile values in the tile layers.
