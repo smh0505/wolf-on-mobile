@@ -41,6 +41,22 @@ Community references for these formats: [formats/references.md](formats/referenc
    - delete the SHA-1 backups, the `pre-sign-backup` branch and editor crash dumps;
    - optionally, an allowed-signers file so `git log` checks signatures locally.
 
+## Deferred ideas
+
+Written down so they are not lost; not scheduled. Pick one up when its trigger happens.
+
+- **Fixture checker** (trigger: fixtures multiply, other people add fixtures, or a provenance
+  slip happens). A CI test that walks `tests/fixtures/` and fails when a file has no row in its
+  `PROVENANCE.md`, a row names a missing file, a forbidden file is present (`Game.exe`, DLLs,
+  `AutoBackup*`, `Log.txt`), or a fixture lacks `NOTES.md` or its row in
+  `tests/fixtures/README.md`. It automates checklist steps, not origin: whether content is ours
+  still needs a person.
+- **More under `tests/`** (trigger: the milestone that needs it). `archived/` builds for the
+  `m1-*` fixtures (M2 archive reader); `tests/saves/` with `SaveXX.sav` written by the PC
+  runtime from our fixtures (save compatibility); `tests/replays/` with input scripts and
+  expected VM state for headless playthroughs (M4/M5); `tests/frames/` with expected frames from
+  our renderer (M3). Fuzz targets and seeds go in a root `fuzz/` folder (task 5).
+
 ## Open questions
 
 How questions are tracked:
