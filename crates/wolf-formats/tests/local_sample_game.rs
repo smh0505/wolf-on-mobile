@@ -80,3 +80,21 @@ fn common_events_parse() {
         );
     }
 }
+
+#[test]
+fn map_tree_parses_and_matches_map_settings() {
+    let Some(data) = sample_data() else { return };
+    let basic = data.join("BasicData");
+    let read = |name: &str| std::fs::read(basic.join(name)).unwrap();
+    let tree = wolf_formats::parse_map_tree(&read("MapTree.dat")).unwrap();
+    let status = wolf_formats::parse_map_tree_open_status(&read("MapTreeOpenStatus.dat")).unwrap();
+    // Each map appears once, and every parent is a map in the tree or -1.
+    let mut maps: Vec<i32> = tree.nodes.iter().map(|n| n.map).collect();
+    maps.sort_unstable();
+    assert_eq!(maps, (0..tree.nodes.len() as i32).collect::<Vec<_>>());
+    assert!(tree
+        .nodes
+        .iter()
+        .all(|n| n.parent == -1 || maps.contains(&n.parent)));
+    assert_eq!(status.open.len(), tree.nodes.len());
+}

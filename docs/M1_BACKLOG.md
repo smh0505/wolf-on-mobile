@@ -14,12 +14,15 @@ Community references for these formats: [formats/references.md](formats/referenc
 - Done: common event parser (`CommonEvent.dat`) with `wolf-cli dump` and `commands` support and
   [formats/common-event.md](formats/common-event.md); fixture `m1-common-events` verifies the
   meanings (arguments, start conditions, colors, return value) and call codes 210 and 300.
+- Done: map tree parser (`MapTree.dat`, `MapTreeOpenStatus.dat`) with `wolf-cli dump` support
+  and [formats/maptree.md](formats/maptree.md); fixture `m1-maptree`.
+- Event commands named for every code in the sample game except save and load (220–222);
+  fixtures `m1-commands-vars`, `m1-commands-flow`, `m1-commands-media`.
 
 ## Tasks
 
 1. Parsers for the remaining files, each with a format doc:
    - `TileSetData.dat`: tileset images, autotiles, passability, tags.
-   - `MapTree.dat` and `MapTreeOpenStatus.dat`: map hierarchy and editor folder state.
    - `Game.dat`: title, fonts, settings. Most of the file is scrambled and re-scrambled on every
      save; needs its own investigation (see open questions).
 2. Typed command model: an enum with `Command::Unknown { code, ints, strings }` as fallback;
@@ -38,7 +41,8 @@ Community references for these formats: [formats/references.md](formats/referenc
 6. M1 exit check: `wolf-cli` parses every file of the sample game, with zero `Unknown` commands
    except a documented deferred list.
 7. Housekeeping (local only):
-   - delete the SHA-1 backups, the `pre-sign-backup` branch and editor crash dumps;
+   - delete the `pre-sign-backup` branch and editor crash dumps (SHA-1 backups deleted
+     2026-12-31);
    - optionally, an allowed-signers file so `git log` checks signatures locally.
 
 ## Deferred ideas
@@ -156,7 +160,7 @@ Fixtures: m1-common-events ([NOTES](../tests/fixtures/m1-common-events/NOTES.md)
 
 ### Commands ([formats/commands.md](formats/commands.md))
 
-Fixtures: m0-hello ([NOTES](../tests/fixtures/m0-hello/NOTES.md), [PROVENANCE](../tests/fixtures/m0-hello/PROVENANCE.md)) · m1-routes ([NOTES](../tests/fixtures/m1-routes/NOTES.md), [PROVENANCE](../tests/fixtures/m1-routes/PROVENANCE.md)) · m1-common-events ([NOTES](../tests/fixtures/m1-common-events/NOTES.md), [PROVENANCE](../tests/fixtures/m1-common-events/PROVENANCE.md)) · m1-commands-vars ([NOTES](../tests/fixtures/m1-commands-vars/NOTES.md), [PROVENANCE](../tests/fixtures/m1-commands-vars/PROVENANCE.md)) · m1-database-2 ([NOTES](../tests/fixtures/m1-database-2/NOTES.md), [PROVENANCE](../tests/fixtures/m1-database-2/PROVENANCE.md)) · m1-commands-flow ([NOTES](../tests/fixtures/m1-commands-flow/NOTES.md), [PROVENANCE](../tests/fixtures/m1-commands-flow/PROVENANCE.md)) · m1-commands-media ([NOTES](../tests/fixtures/m1-commands-media/NOTES.md), [PROVENANCE](../tests/fixtures/m1-commands-media/PROVENANCE.md))
+Fixtures: m0-hello ([NOTES](../tests/fixtures/m0-hello/NOTES.md), [PROVENANCE](../tests/fixtures/m0-hello/PROVENANCE.md)) · m1-routes ([NOTES](../tests/fixtures/m1-routes/NOTES.md), [PROVENANCE](../tests/fixtures/m1-routes/PROVENANCE.md)) · m1-common-events ([NOTES](../tests/fixtures/m1-common-events/NOTES.md), [PROVENANCE](../tests/fixtures/m1-common-events/PROVENANCE.md)) · m1-commands-vars ([NOTES](../tests/fixtures/m1-commands-vars/NOTES.md), [PROVENANCE](../tests/fixtures/m1-commands-vars/PROVENANCE.md)) · m1-database-2 ([NOTES](../tests/fixtures/m1-database-2/NOTES.md), [PROVENANCE](../tests/fixtures/m1-database-2/PROVENANCE.md)) · m1-commands-flow ([NOTES](../tests/fixtures/m1-commands-flow/NOTES.md), [PROVENANCE](../tests/fixtures/m1-commands-flow/PROVENANCE.md)) · m1-commands-media ([NOTES](../tests/fixtures/m1-commands-media/NOTES.md), [PROVENANCE](../tests/fixtures/m1-commands-media/PROVENANCE.md)) · m1-maptree ([NOTES](../tests/fixtures/m1-maptree/NOTES.md), [PROVENANCE](../tests/fixtures/m1-maptree/PROVENANCE.md))
 
 - **reference** Names and arguments of the 3 unnamed codes in the sample game: 220, 221, 222.
   - Reference ([WodiLib](formats/references.md#format-descriptions-and-parser-libraries)): 220
@@ -294,6 +298,26 @@ Fixtures: m0-hello ([NOTES](../tests/fixtures/m0-hello/NOTES.md), [PROVENANCE](.
   - Seen ([m0-hello](../tests/fixtures/m0-hello/NOTES.md)): 10 bytes before packing, 31 bytes
     after.
 
+### Map tree ([formats/maptree.md](formats/maptree.md))
+
+Fixtures: m1-maptree ([NOTES](../tests/fixtures/m1-maptree/NOTES.md), [PROVENANCE](../tests/fixtures/m1-maptree/PROVENANCE.md))
+
+- **partial** `MapTreeOpenStatus.dat`: whether the flags follow map numbers or tree order, and
+  what the count follows.
+  - Verified ([m1-maptree](../tests/fixtures/m1-maptree/NOTES.md)): `1` = expanded; `1 0 0 0 0`
+    with Map000 expanded and `tree_a` collapsed (fits both orders).
+  - Seen ([m0-hello](../tests/fixtures/m0-hello/NOTES.md)): count 2 with one map, whose map
+    settings have a second, empty row; sample: count = number of maps.
+  - Next: a tree where a map with children sits at a different place in map order and tree
+    order, expanded.
+- **partial** Map settings (system DB type 0): BGM `-1` / `-3`, BGS, loop codes, distant view
+  `-2`.
+  - Verified ([m1-maptree](../tests/fixtures/m1-maptree/NOTES.md)): BGM number = BGM list row
+    (`0`), `-1` = none.
+  - Seen ([m1-maptree](../tests/fixtures/m1-maptree/NOTES.md)): BGS `-1`, loop `0`, distant view
+    `-2` on every map; the field names say `-3` = use the file name field.
+  - Next: m1-gamedat or a map-settings follow-up with BGS, loop and distant view set.
+
 ### Archives (`.wolf`)
 
 Fixtures: m0-hello ([NOTES](../tests/fixtures/m0-hello/NOTES.md), [PROVENANCE](../tests/fixtures/m0-hello/PROVENANCE.md))
@@ -347,6 +371,9 @@ One line per question: answer, fixture, doc.
 - Flow commands 99, 103, 106, 107, 170–176, 179, 180, 202, 211–213, 498, and erase event (173):
   target `-2` = this event, otherwise the map event ID, then the fade frames — m1-commands-flow
   — [formats/commands.md](formats/commands.md).
+- Map tree layout (parent, map pairs; sibling order), folder flags, map numbers = system DB
+  type 0 rows, map BGM as a BGM-list row, transfer (130) map field — m1-maptree —
+  [formats/maptree.md](formats/maptree.md), [formats/commands.md](formats/commands.md).
 - Media and input commands 123, 126, 130, 140, 150, 151, 160–162, 270, 280, 290 (names and
   argument layouts); character image cells for the 8-direction type — m1-commands-media —
   [formats/commands.md](formats/commands.md), [formats/charachip.md](formats/charachip.md).
@@ -393,9 +420,9 @@ Steps:
 | ~~m1-commands-media~~ (done: [NOTES](../tests/fixtures/m1-commands-media/NOTES.md), [PROVENANCE](../tests/fixtures/m1-commands-media/PROVENANCE.md)) | Picture show/erase, sound play, transfer, screen effects | 130, 140, 150, 151, 161, 162… (needs a generated picture and sound) |
 | m1-commands-save | Save and load commands, load and save variable; a `SaveXX.sav` written by the PC runtime | 220, 221, 222; save file layout (M5) |
 | m1-tileset | Autotiles plus passability and tag settings, painted on the map | `TileSetData.dat`, autotile values (needs autotile images in `generate_assets.py`) |
-| m1-maptree | 3 maps with parent and child, folder open state | `MapTree.dat`, `MapTreeOpenStatus.dat` |
+| ~~m1-maptree~~ (done: [NOTES](../tests/fixtures/m1-maptree/NOTES.md), [PROVENANCE](../tests/fixtures/m1-maptree/PROVENANCE.md)) | 3 maps with parent and child, folder open state | `MapTree.dat`, `MapTreeOpenStatus.dat` |
 | m1-gamedat | Changed game settings: screen mode, fonts, title | `Game.dat` fields, the scrambled region |
 | m1-hello-ko / m1-hello-en | m0-hello with Korean or English text | CP949 / Windows-1252 (needs those editor editions) |
 | 3.x sample | Any file written by the 3.x editor (authored by us, or local only) | 3.x detection (needs the 3.x editor) |
 
-Next: `m1-maptree` (also allows a transfer to another map) or `m1-tileset`.
+Next: `m1-tileset` (needs generated autotile images) or `m1-gamedat`.

@@ -53,7 +53,7 @@ else is verified in the named fixture, with the settings stated by the author.
 | 123 | 2: target variable, key flags | none | key input; flags `0x72` = confirm, cancel, sub key and 8 directions (individual bits ([open](../M1_BACKLOG.md#commands-formatscommandsmd))) | m1-commands-media |
 | 124 | 4: target, kind, subject, field | none | set variable+; `0x1000` = character info, subject `-2` hero / `-1` this event, field `0` X, `4` height above ground | m1-commands-vars |
 | 126 | 1: settings | none | input control; byte 1 = movement / key input dropdown position (`0` allow both, `1` deny during movement, `2` deny both), `0x01` = confirm key, with "basic input" chosen ([open](../M1_BACKLOG.md#commands-formatscommandsmd)) | m1-commands-media |
-| 130 | 5: target, X, Y, map, flags | none | transfer; target `-1` = hero, map `-1` = this map, X/Y constants or variable references; flags bits 4–5 = transition (`0x10` fast without blackout, `0x20` slow with blackout) | m1-commands-media |
+| 130 | 5: target, X, Y, map, flags | none | transfer; target `-1` = hero; map = map number (a row of system DB type 0, see [maptree.md](maptree.md)), `-1` = this map; X/Y constants or variable references; flags bits 4–5 = transition (`0` none, `0x10` fast without blackout, `0x20` slow with blackout) | m1-commands-media, m1-maptree |
 | 140 | 4–7: flags, fade, … | 1: file name | sound; see [Sound](#sound-140) | m1-commands-media |
 | 150 | 3 or 11: flags, number, frames, … | 1: file or text | picture; see [Picture](#picture-150) | m1-commands-media |
 | 151 | 2: color, frames | none | screen color: `B << 16 \| G << 8 \| R` (`100` each = normal); top byte `0x01` = flash | m1-commands-media |

@@ -25,6 +25,12 @@ pub(crate) fn dump_file(path: &Path, encoding: Encoding, tiles: bool) -> anyhow:
         Some("project") => serde_json::to_value(
             wolf_formats::parse_database_project(&data).with_context(parse_ctx)?,
         )?,
+        Some("dat") if stem == "maptree" => {
+            serde_json::to_value(wolf_formats::parse_map_tree(&data).with_context(parse_ctx)?)?
+        }
+        Some("dat") if stem == "maptreeopenstatus" => serde_json::to_value(
+            wolf_formats::parse_map_tree_open_status(&data).with_context(parse_ctx)?,
+        )?,
         Some("dat") if stem == "commonevent" => serde_json::to_value(
             wolf_formats::parse_common_events(&data).with_context(parse_ctx)?,
         )?,
@@ -44,7 +50,7 @@ pub(crate) fn dump_file(path: &Path, encoding: Encoding, tiles: bool) -> anyhow:
             v
         }
         _ => bail!(
-            "{}: unsupported file type (supported so far: .mps, *.project, *DataBase.dat, CommonEvent.dat)",
+            "{}: unsupported file type (supported so far: .mps, *.project, *DataBase.dat, CommonEvent.dat, MapTree.dat, MapTreeOpenStatus.dat)",
             path.display()
         ),
     };
@@ -83,6 +89,18 @@ mod tests {
         )
         .unwrap();
         assert_eq!(v["layers"][0].as_array().unwrap().len(), 20 * 15);
+    }
+
+    #[test]
+    fn map_tree() {
+        let v = dump_file(
+            &fixture("m1-maptree/Data/BasicData/MapTree.dat"),
+            Encoding::ShiftJis,
+            false,
+        )
+        .unwrap();
+        assert_eq!(v["nodes"][1]["parent"], 0);
+        assert_eq!(v["nodes"][1]["map"], 2);
     }
 
     #[test]

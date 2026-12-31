@@ -12,6 +12,7 @@ mod common_event;
 mod database;
 mod error;
 mod map;
+mod map_tree;
 mod reader;
 mod route;
 mod string;
@@ -26,5 +27,8 @@ pub use database::{
 };
 pub use error::{FormatError, Result};
 pub use map::{parse_map, EventPage, Map, MapEvent, PageCondition, EMPTY_TILE};
+pub use map_tree::{
+    parse_map_tree, parse_map_tree_open_status, MapTree, MapTreeNode, MapTreeOpenStatus,
+};
 pub use route::{CommandRoute, MoveCommand};
 pub use string::{WolfString, SERDE_TAG as WOLF_STRING_SERDE_TAG};
