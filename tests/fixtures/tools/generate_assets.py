@@ -3,13 +3,19 @@
 Usage (from the repo root), for example:
 
     uv run --no-project --with pillow tests/fixtures/tools/generate_assets.py tests/fixtures/m0-hello/Data
+    uv run --no-project --with pillow tests/fixtures/tools/generate_assets.py --media <Data>
 
 Writes MapChip/[Base]WorldMap_custom.png and SystemGraphic/{WindowBase,CursorBase,Text_Pause}.png
-into the given Data directory. Plain shapes only; no third-party material. Initial version written
+into the given Data directory. With --media it also writes the media set used from
+m1-commands-media on: Picture/fixture_pic.png, CharaChip/fixture_hero.png, SE/fixture_se.wav and
+BGM/fixture_bgm.wav. Plain shapes only; no third-party material. Initial version written
 with help from Google Gemini, then adjusted for this project. Output is deterministic.
 """
 
+import math
+import struct
 import sys
+import wave
 from pathlib import Path
 
 from PIL import Image, ImageDraw
@@ -72,17 +78,99 @@ def text_pause(path: Path) -> None:
     img.save(path)
 
 
+def fixture_pic(path: Path) -> None:
+    """64x64 picture: blue square, red triangle in the top-left corner, white center cross.
+
+    The marked corner and the cross make position, anchor, angle and zoom visible on screen.
+    """
+    img = Image.new("RGBA", (64, 64), (40, 90, 200, 255))
+    draw = ImageDraw.Draw(img)
+    draw.polygon([(0, 0), (24, 0), (0, 24)], fill=(220, 40, 40, 255))
+    draw.line([(32, 20), (32, 44)], fill=(255, 255, 255, 255), width=3)
+    draw.line([(20, 32), (44, 32)], fill=(255, 255, 255, 255), width=3)
+    draw.rectangle([0, 0, 63, 63], outline=(20, 20, 20, 255))
+    img.save(path)
+
+
+def fixture_hero(path: Path) -> None:
+    """192x128 character for the "8 directions, 3 frames" image type: a white ball, 32x32 cells.
+
+    6 columns x 4 rows. Columns 0-2 hold the four main directions, rows from the top: down,
+    left, right, up. Columns 3-5 hold the diagonals: down-left, down-right, up-left, up-right
+    (diagonal order to be confirmed in the editor). The middle column of each block is the
+    standing pose (seen in test play); the outer columns sit 1 px lower, a small bob.
+
+    Eyes show the facing: down = two eyes, left or right = one eye on that side, up = none;
+    down-left and down-right = two eyes shifted to that side; up-left and up-right = one eye
+    high on that side.
+    """
+    cell = 32
+    img = Image.new("RGBA", (6 * cell, 4 * cell), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(img)
+    # Eye centers relative to the ball center: [block][row].
+    eyes = [
+        [[(-5, 0), (5, 0)], [(-8, 0)], [(8, 0)], []],
+        [[(-9, 1), (-2, 1)], [(2, 1), (9, 1)], [(-8, -5)], [(8, -5)]],
+    ]
+    for block, rows in enumerate(eyes):
+        for row, row_eyes in enumerate(rows):
+            for frame in range(3):
+                cx = (block * 3 + frame) * cell + cell // 2
+                cy = row * cell + cell // 2 + 2 + (0 if frame == 1 else 1)
+                r = 12
+                draw.ellipse(
+                    [cx - r, cy - r, cx + r, cy + r],
+                    fill=(255, 255, 255, 255),
+                    outline=(60, 60, 60, 255),
+                )
+                for ex, ey in row_eyes:
+                    draw.ellipse([cx + ex - 2, cy + ey - 3, cx + ex + 2, cy + ey + 3], fill=(0, 0, 0, 255))
+    img.save(path)
+
+
+def write_wav(path: Path, notes: list[tuple[float, float]], volume: float = 0.4) -> None:
+    """Mono 16-bit 22050 Hz sine tones, (frequency Hz, seconds) each, with 5 ms fades."""
+    rate = 22050
+    frames = bytearray()
+    for freq, seconds in notes:
+        n = int(rate * seconds)
+        fade = int(rate * 0.005)
+        for i in range(n):
+            env = min(1.0, i / fade, (n - 1 - i) / fade)
+            sample = volume * env * math.sin(2 * math.pi * freq * i / rate)
+            frames += struct.pack("<h", int(sample * 32767))
+    with wave.open(str(path), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(rate)
+        w.writeframes(bytes(frames))
+
+
+def media(data: Path) -> None:
+    for folder in ("Picture", "CharaChip", "SE", "BGM"):
+        (data / folder).mkdir(parents=True, exist_ok=True)
+    fixture_pic(data / "Picture" / "fixture_pic.png")
+    fixture_hero(data / "CharaChip" / "fixture_hero.png")
+    write_wav(data / "SE" / "fixture_se.wav", [(880.0, 0.2)])
+    write_wav(data / "BGM" / "fixture_bgm.wav", [(440.0, 1.0), (554.37, 1.0)])
+
+
 def main() -> int:
-    if len(sys.argv) != 2:
+    args = sys.argv[1:]
+    with_media = "--media" in args
+    args = [a for a in args if a != "--media"]
+    if len(args) != 1:
         print(__doc__, file=sys.stderr)
         return 2
-    data = Path(sys.argv[1])
+    data = Path(args[0])
     (data / "MapChip").mkdir(parents=True, exist_ok=True)
     (data / "SystemGraphic").mkdir(parents=True, exist_ok=True)
     base_tileset(data / "MapChip" / "[Base]WorldMap_custom.png")
     window_base(data / "SystemGraphic" / "WindowBase.png")
     cursor_base(data / "SystemGraphic" / "CursorBase.png")
     text_pause(data / "SystemGraphic" / "Text_Pause.png")
+    if with_media:
+        media(data)
     return 0
 
 

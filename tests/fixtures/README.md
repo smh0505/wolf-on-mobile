@@ -20,11 +20,12 @@ fixture established and the questions it raised.
 | `m1-commands-vars` | `m1-common-events` | six map events: set variable (every operator, self, system and "variable in variable" targets), set string (122), set variable+ (124), number and string conditions (111, 112) with every comparison, choices (102), DB management (250); branch commands 401, 420, 421, 499 | | `wolf-formats` (`tests/m1_commands_vars.rs`) | [NOTES](m1-commands-vars/NOTES.md), [PROVENANCE](m1-commands-vars/PROVENANCE.md) |
 | `m1-database-2` | `m1-commands-vars` | user DB types `refs` (DB references to the system DB, common events and `items` with the "-1 to -3" options; file load with "skip folder name" ticked) and three data-ID settings (same as previous, user DB type, system DB type); DB management reading the system DB | | `wolf-formats` (`tests/m1_database_2.rs`) | [NOTES](m1-database-2/NOTES.md), [PROVENANCE](m1-database-2/PROVENANCE.md) |
 | `m1-commands-flow` | `m1-database-2` | eight map events: loops (170, 171, 176, 179, 498), labels (212, 213), wait (180, 202), comment, debug text, checkpoint (103, 106, 107, 99), erase event on itself and another event (173), exit event (172), reserve common event (211), return to title and end game (174, 175) | | `wolf-formats` (`tests/m1_commands_flow.rs`) | [NOTES](m1-commands-flow/NOTES.md), [PROVENANCE](m1-commands-flow/PROVENANCE.md) |
+| `m1-commands-media` | `m1-commands-flow` | seven map events: transfer (130), sound (140), pictures (150), screen color, flash, shake, zoom (151, 280, 290), transitions (160–162), party graphic (270), key input and input control (123, 126); the media set (`--media`: picture, white-ball character, SE, BGM) | | `wolf-formats` (`tests/m1_commands_media.rs`) | [NOTES](m1-commands-media/NOTES.md), [PROVENANCE](m1-commands-media/PROVENANCE.md) |
 
 `tools/` holds [`generate_assets.py`](tools/generate_assets.py), which writes the placeholder
 tileset and system graphics every fixture uses (see [tools/README.md](tools/README.md)).
 
-Planned fixtures (`m1-commands-media`, `m1-tileset`,
+Planned fixtures (`m1-commands-save`, `m1-tileset`,
 `m1-maptree`, `m1-gamedat`, edition-specific text fixtures, a 3.x sample) and the questions
 they should answer are listed in
 [docs/M1_BACKLOG.md](../../docs/M1_BACKLOG.md#fixtures-needed).
