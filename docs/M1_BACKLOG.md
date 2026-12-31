@@ -23,8 +23,8 @@ Community references for these formats: [formats/references.md](formats/referenc
    - `Game.dat`: title, fonts, settings. Most of the file is scrambled and re-scrambled on every
      save; needs its own investigation (see open questions).
 2. Typed command model: an enum with `Command::Unknown { code, ints, strings }` as fallback;
-   names and argument layouts for the 15 sample-game codes still shown as `?` (maps and common
-   events).
+   names and argument layouts for the 3 sample-game codes still shown as `?` (save and load,
+   220–222).
 3. 3.x detection: recognise data written by 3.x and return a clear "unsupported version" error.
    Done for `CommonEvent.dat` (version marker at offset 6: `00` 2.x, `55` 3.x per the reference);
    to do for maps, databases and the remaining files.
@@ -156,17 +156,44 @@ Fixtures: m1-common-events ([NOTES](../tests/fixtures/m1-common-events/NOTES.md)
 
 ### Commands ([formats/commands.md](formats/commands.md))
 
-Fixtures: m0-hello ([NOTES](../tests/fixtures/m0-hello/NOTES.md), [PROVENANCE](../tests/fixtures/m0-hello/PROVENANCE.md)) · m1-routes ([NOTES](../tests/fixtures/m1-routes/NOTES.md), [PROVENANCE](../tests/fixtures/m1-routes/PROVENANCE.md)) · m1-common-events ([NOTES](../tests/fixtures/m1-common-events/NOTES.md), [PROVENANCE](../tests/fixtures/m1-common-events/PROVENANCE.md)) · m1-commands-vars ([NOTES](../tests/fixtures/m1-commands-vars/NOTES.md), [PROVENANCE](../tests/fixtures/m1-commands-vars/PROVENANCE.md)) · m1-database-2 ([NOTES](../tests/fixtures/m1-database-2/NOTES.md), [PROVENANCE](../tests/fixtures/m1-database-2/PROVENANCE.md)) · m1-commands-flow ([NOTES](../tests/fixtures/m1-commands-flow/NOTES.md), [PROVENANCE](../tests/fixtures/m1-commands-flow/PROVENANCE.md))
+Fixtures: m0-hello ([NOTES](../tests/fixtures/m0-hello/NOTES.md), [PROVENANCE](../tests/fixtures/m0-hello/PROVENANCE.md)) · m1-routes ([NOTES](../tests/fixtures/m1-routes/NOTES.md), [PROVENANCE](../tests/fixtures/m1-routes/PROVENANCE.md)) · m1-common-events ([NOTES](../tests/fixtures/m1-common-events/NOTES.md), [PROVENANCE](../tests/fixtures/m1-common-events/PROVENANCE.md)) · m1-commands-vars ([NOTES](../tests/fixtures/m1-commands-vars/NOTES.md), [PROVENANCE](../tests/fixtures/m1-commands-vars/PROVENANCE.md)) · m1-database-2 ([NOTES](../tests/fixtures/m1-database-2/NOTES.md), [PROVENANCE](../tests/fixtures/m1-database-2/PROVENANCE.md)) · m1-commands-flow ([NOTES](../tests/fixtures/m1-commands-flow/NOTES.md), [PROVENANCE](../tests/fixtures/m1-commands-flow/PROVENANCE.md)) · m1-commands-media ([NOTES](../tests/fixtures/m1-commands-media/NOTES.md), [PROVENANCE](../tests/fixtures/m1-commands-media/PROVENANCE.md))
 
-- **reference** Names and arguments of the 15 unnamed codes in the sample game: 123, 126, 130,
-  140, 150, 151, 160, 161, 162, 220, 221, 222, 270, 280, 290.
-  - Reference ([WodiLib](formats/references.md#format-descriptions-and-parser-libraries)): 123
-    key input, 126 input control, 130 transfer, 140 sound, 150 picture, 151 screen color, 160
-    transition with options, 161 prepare transition, 162 run transition, 220 save/load, 221
-    load variable, 222 save variable, 270 party graphic, 280 shake, 290 effect.
+- **reference** Names and arguments of the 3 unnamed codes in the sample game: 220, 221, 222.
+  - Reference ([WodiLib](formats/references.md#format-descriptions-and-parser-libraries)): 220
+    save/load, 221 load variable, 222 save variable.
   - Verified ([m1-commands-flow](../tests/fixtures/m1-commands-flow/NOTES.md)): 99, 103, 106,
     107, 170–176, 179, 180, 202, 211–213, 498 (removed from the list).
-  - Next: m1-commands-media for the argument layouts; a save fixture for 220–222.
+  - Verified ([m1-commands-media](../tests/fixtures/m1-commands-media/NOTES.md)): 123, 126, 130,
+    140, 150, 151, 160–162, 270, 280, 290 (removed).
+  - Next: a save fixture (m1-commands-save).
+- **partial** Sound (140) flag bits and the two zero ints after the fade.
+  - Verified ([m1-commands-media](../tests/fixtures/m1-commands-media/NOTES.md)): top byte =
+    source (`0x02` file, `0x00` system DB list, `0x01` number).
+  - Seen ([m1-commands-media](../tests/fixtures/m1-commands-media/NOTES.md)): low byte `0x00`
+    BGM, `0x21` SE; byte 1 `0x01` on the system-DB line.
+  - Next: BGS, SE by DB, a non-zero value in every field of the dialog.
+- **partial** Picture (150) blend and anchor bits in flags byte 1.
+  - Seen ([m1-commands-media](../tests/fixtures/m1-commands-media/NOTES.md)): `0x11` with blend
+    add, anchor center.
+  - Next: pictures with other blend and anchor choices.
+- **partial** Shake (280) encoding and the vertical option.
+  - Seen ([m1-commands-media](../tests/fixtures/m1-commands-media/NOTES.md)): `0x64` for
+    vertical, strength 5, speed 7; fits (speed − 1) << 4 | (strength − 1).
+  - Next: a horizontal shake with other strength and speed.
+- **partial** Zoom (290) first int, the two zeros, and the other effects of the effect section.
+  - Seen ([m1-commands-media](../tests/fixtures/m1-commands-media/NOTES.md)): `2, 32, 0, 0, 10,
+    7, 150` for zoom at (10, 7), 150 %, 32 frames; the section's radio buttons are
+    picture/character/map, scroll screen, screen color.
+  - Next: scroll screen and the other picture/character/map effects.
+- **open** Transition settings (160) flag `0x10000`.
+  - Seen ([m1-commands-media](../tests/fixtures/m1-commands-media/NOTES.md)): `0x1001B` for type
+    7, 27 frames.
+- **partial** Key input (123) and input control (126) individual key bits.
+  - Verified ([m1-commands-media](../tests/fixtures/m1-commands-media/NOTES.md)): 126 byte 1 =
+    dropdown position, `0x01` confirm key.
+  - Seen ([m1-commands-media](../tests/fixtures/m1-commands-media/NOTES.md)): 123 `0x72` for
+    confirm, cancel, sub key and 8 directions.
+  - Next: one key type per line.
 - **open** Checkpoint (99): its int and whether checkpoints are numbered.
   - Seen ([m1-commands-flow](../tests/fixtures/m1-commands-flow/NOTES.md)): three checkpoints,
     each `99 0`; the command opens no dialog. Any numbering the editor shows is not stored.
@@ -250,12 +277,19 @@ Fixtures: m1-database ([NOTES](../tests/fixtures/m1-database/NOTES.md), [PROVENA
 
 ### `Game.dat`
 
-Fixtures: m0-hello ([NOTES](../tests/fixtures/m0-hello/NOTES.md), [PROVENANCE](../tests/fixtures/m0-hello/PROVENANCE.md)) · m1-routes ([NOTES](../tests/fixtures/m1-routes/NOTES.md), [PROVENANCE](../tests/fixtures/m1-routes/PROVENANCE.md)) · m1-database-2 ([NOTES](../tests/fixtures/m1-database-2/NOTES.md), [PROVENANCE](../tests/fixtures/m1-database-2/PROVENANCE.md))
+Fixtures: m0-hello ([NOTES](../tests/fixtures/m0-hello/NOTES.md), [PROVENANCE](../tests/fixtures/m0-hello/PROVENANCE.md)) · m1-routes ([NOTES](../tests/fixtures/m1-routes/NOTES.md), [PROVENANCE](../tests/fixtures/m1-routes/PROVENANCE.md)) · m1-database-2 ([NOTES](../tests/fixtures/m1-database-2/NOTES.md), [PROVENANCE](../tests/fixtures/m1-database-2/PROVENANCE.md)) · m1-commands-media ([NOTES](../tests/fixtures/m1-commands-media/NOTES.md), [PROVENANCE](../tests/fixtures/m1-commands-media/PROVENANCE.md))
 
 - **open** The scrambled region: plain obfuscation (allowed to decode) or tied to Pro protection
   (forbidden by hard rule 5)?
   - Seen ([m1-database-2](../tests/fixtures/m1-database-2/NOTES.md)): changing only the title
     rewrote most bytes after it; one `u32` after the title holds the file size minus 1.
+- **open** Character settings in `Game.dat`: movement directions, image type, animation frames,
+  shadow, default step, default hit box.
+  - Seen ([m1-commands-media](../tests/fixtures/m1-commands-media/NOTES.md)): the new-project
+    defaults are 8 directions, 8-direction image type, 3 frames, shadow on, step 0.5 tiles, hit
+    box 1 tile; the 8-direction image type cuts images into 6 × 4 cells
+    ([formats/charachip.md](formats/charachip.md)).
+  - Next: m1-gamedat with each setting changed.
 - **open** The string after `0000-0000` that changes when packing (`WLFRPrO!…`).
   - Seen ([m0-hello](../tests/fixtures/m0-hello/NOTES.md)): 10 bytes before packing, 31 bytes
     after.
@@ -313,6 +347,9 @@ One line per question: answer, fixture, doc.
 - Flow commands 99, 103, 106, 107, 170–176, 179, 180, 202, 211–213, 498, and erase event (173):
   target `-2` = this event, otherwise the map event ID, then the fade frames — m1-commands-flow
   — [formats/commands.md](formats/commands.md).
+- Media and input commands 123, 126, 130, 140, 150, 151, 160–162, 270, 280, 290 (names and
+  argument layouts); character image cells for the 8-direction type — m1-commands-media —
+  [formats/commands.md](formats/commands.md), [formats/charachip.md](formats/charachip.md).
 
 ## Real-game check
 
@@ -353,11 +390,12 @@ Steps:
 | ~~m1-commands-vars~~ (done: [NOTES](../tests/fixtures/m1-commands-vars/NOTES.md), [PROVENANCE](../tests/fixtures/m1-commands-vars/PROVENANCE.md)) | Variable operations (each operator), conditions (number and string, each comparison), choices, self variables, DB read/write | 102, 111, 112, 121–123, condition-operator table, variable-reference scheme |
 | ~~m1-database-2~~ (done: [NOTES](../tests/fixtures/m1-database-2/NOTES.md), [PROVENANCE](../tests/fixtures/m1-database-2/PROVENANCE.md)) | User DB type `refs`: DB-reference fields to the system DB, to common events and to `items` with the "-1 to -3" options; a file-load field with "skip folder name on save" ticked; a field memo; types with data-ID settings "same as previous type", sync with variable DB `party`, sync with a system DB type; one DB management command reading the system DB | the remaining database questions, system DB code in 250 |
 | ~~m1-commands-flow~~ (done: [NOTES](../tests/fixtures/m1-commands-flow/NOTES.md), [PROVENANCE](../tests/fixtures/m1-commands-flow/PROVENANCE.md)) | Loop, break, labels and jumps, wait, erase event, comments | 170–180 and others, erase event's `-2` |
-| m1-commands-media | Picture show/erase, sound play, transfer, screen effects | 130, 140, 150, 151, 161, 162… (needs a generated picture and sound) |
+| ~~m1-commands-media~~ (done: [NOTES](../tests/fixtures/m1-commands-media/NOTES.md), [PROVENANCE](../tests/fixtures/m1-commands-media/PROVENANCE.md)) | Picture show/erase, sound play, transfer, screen effects | 130, 140, 150, 151, 161, 162… (needs a generated picture and sound) |
+| m1-commands-save | Save and load commands, load and save variable; a `SaveXX.sav` written by the PC runtime | 220, 221, 222; save file layout (M5) |
 | m1-tileset | Autotiles plus passability and tag settings, painted on the map | `TileSetData.dat`, autotile values (needs autotile images in `generate_assets.py`) |
 | m1-maptree | 3 maps with parent and child, folder open state | `MapTree.dat`, `MapTreeOpenStatus.dat` |
 | m1-gamedat | Changed game settings: screen mode, fonts, title | `Game.dat` fields, the scrambled region |
 | m1-hello-ko / m1-hello-en | m0-hello with Korean or English text | CP949 / Windows-1252 (needs those editor editions) |
 | 3.x sample | Any file written by the 3.x editor (authored by us, or local only) | 3.x detection (needs the 3.x editor) |
 
-Next: `m1-commands-media` (pictures, sound, transitions, transfer, shake, screen color).
+Next: `m1-maptree` (also allows a transfer to another map) or `m1-tileset`.

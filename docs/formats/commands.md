@@ -50,7 +50,16 @@ else is verified in the named fixture, with the settings stated by the author.
 | 112 | condition settings, then 1 per branch | compared texts | string condition; see [Conditions](#conditions-111-112) | m1-commands-vars |
 | 121 | 4: target, operand 1, operand 2, flags | none | set variable; see [Set variable](#set-variable-121) | m1-routes, m1-common-events, m1-commands-vars |
 | 122 | 2 or 3: target, flags, source variable | text source | set string; see [Set string](#set-string-122) | m1-commands-vars |
+| 123 | 2: target variable, key flags | none | key input; flags `0x72` = confirm, cancel, sub key and 8 directions (individual bits ([open](../M1_BACKLOG.md#commands-formatscommandsmd))) | m1-commands-media |
 | 124 | 4: target, kind, subject, field | none | set variable+; `0x1000` = character info, subject `-2` hero / `-1` this event, field `0` X, `4` height above ground | m1-commands-vars |
+| 126 | 1: settings | none | input control; byte 1 = movement / key input dropdown position (`0` allow both, `1` deny during movement, `2` deny both), `0x01` = confirm key, with "basic input" chosen ([open](../M1_BACKLOG.md#commands-formatscommandsmd)) | m1-commands-media |
+| 130 | 5: target, X, Y, map, flags | none | transfer; target `-1` = hero, map `-1` = this map, X/Y constants or variable references; flags bits 4–5 = transition (`0x10` fast without blackout, `0x20` slow with blackout) | m1-commands-media |
+| 140 | 4–7: flags, fade, … | 1: file name | sound; see [Sound](#sound-140) | m1-commands-media |
+| 150 | 3 or 11: flags, number, frames, … | 1: file or text | picture; see [Picture](#picture-150) | m1-commands-media |
+| 151 | 2: color, frames | none | screen color: `B << 16 \| G << 8 \| R` (`100` each = normal); top byte `0x01` = flash | m1-commands-media |
+| 160 | 2: type, frames | none | transition settings; frames in the low 16 bits, plus `0x10000` ([open](../M1_BACKLOG.md#commands-formatscommandsmd)); the type is a system DB type 11 row | m1-commands-media |
+| 161 | none | none | prepare transition | m1-commands-media |
+| 162 | none | none | run transition (no frame field in the editor) | m1-commands-media |
 | 170 | none | none | loop; body one indent deeper, ending with `0`, then `498` | m1-commands-flow |
 | 171 | none | none | break loop | m1-commands-flow |
 | 172 | none | none | exit event | m1-commands-flow |
@@ -67,6 +76,9 @@ else is verified in the named fixture, with the settings stated by the author.
 | 212 | none | 1: label name | label | m1-commands-flow |
 | 213 | none | 1: label name | jump to label | m1-commands-flow |
 | 250 | 5: type, data, field, flags, variable | 4: `""`, type, data, field names | DB management; see [DB management](#db-management-250) | m1-commands-vars |
+| 270 | 2: mode, member | 1: graphic file | party graphic; mode 0-based, member 1-based | m1-commands-media |
+| 280 | 2: settings, frames | none | shake (picture/character/map effect); `0x64` = strength 5, speed 7, vertical ([open](../M1_BACKLOG.md#commands-formatscommandsmd)) | m1-commands-media |
+| 290 | 7: `2`, frames, `0`, `0`, center X, center Y, percent | none | zoom ([open](../M1_BACKLOG.md#commands-formatscommandsmd)) | m1-commands-media |
 | 300 | `0`, then the call arguments (below) | 2: common event name, string argument | call common event by name | m1-common-events |
 | 401 | 1: branch number | none | branch of a condition (from 1) or a choice (from 2) | m1-commands-vars |
 | 420 | 1: `0` | none | else branch | m1-commands-vars |
@@ -130,6 +142,34 @@ and field names when used.
 Data `-1` with field `0` (type by name) stored the number of data of `items`: the editor's
 "number of data" option.
 
+### Sound (140)
+
+Ints: flags, fade, two more (always `0` so far), then for a file: volume, tempo or pitch, and
+for BGM a start position. Strings: the file name (`BGM/…`, `SE/…`).
+
+| Bits of the first int | Meaning | Status |
+|---|---|---|
+| top byte | source: `0x02` file name, `0x00` from the system DB BGM list (no type choice), `0x01` by number (third int: a constant, or a variable reference such as `2000002`) | verified |
+| low byte | `0x00` BGM, `0x21` SE; byte 1 `0x01` on the system-DB line | unknown ([open](../M1_BACKLOG.md#commands-formatscommandsmd)) |
+
+A BGM with an empty file name stops the BGM (the fade then fades it out). Verified in
+m1-commands-media.
+
+### Picture (150)
+
+Ints: flags, picture number, frames, columns, rows, pattern (1-based), opacity, X, Y, zoom,
+angle; erase stops after the frame count. Strings: the file name, or the text for a text
+picture.
+
+| Byte of the flags | Meaning | Status |
+|---|---|---|
+| 0 | `0x00` show, `0x01` move, `0x02` erase; `0x20` text instead of a file | verified |
+| 1 | `0x11` with blend "add" and anchor "center" | unknown ([open](../M1_BACKLOG.md#commands-formatscommandsmd)) |
+
+Blend dropdown: normal, add, subtract, multiply. Anchor: top left, top right, center, bottom
+left, bottom right. Columns, rows and pattern cut the image into cells (author's reading of
+the dialog; `1, 1, 1` for a whole image). Verified in m1-commands-media.
+
 ### Call arguments (210 and 300)
 
 Seen with one call of `ce_args` (3 integer arguments, 1 string argument, return value stored):
@@ -144,7 +184,7 @@ stored.
 
 | Value | Meaning | Source |
 |---|---|---|
-| `-1` | this event, as a set variable+ subject | m1-commands-vars |
+| `-1` | this event, as a set variable+ subject; the hero, as a transfer target; this map, as a transfer map | m1-commands-vars, m1-commands-media |
 | `-2` | the hero, as a move event target or set variable+ subject; this event, as the erase event target | m1-routes, m1-commands-vars, m1-commands-flow |
 | `500000 + n` | common event `n`, as the target of code 210 | m1-common-events (n = 0) |
 | `1000000 + 10·e + n` | self variable `n` of map event `e` (reference) | |

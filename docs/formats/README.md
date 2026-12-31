@@ -9,7 +9,8 @@ Each document is updated in the same change as its parser.
 | [mps.md](mps.md) | `MapData/*.mps` maps: header, tile layers, events, pages, move routes | `crates/wolf-formats/src/map.rs`, `route.rs` | m0-hello, m1-routes; the editor's sample game (local) |
 | [database.md](database.md) | `DataBase`, `CDataBase`, `SysDatabase` `.project` / `.dat` | `crates/wolf-formats/src/database.rs` | m1-database; sample game (local) |
 | [common-event.md](common-event.md) | `BasicData/CommonEvent.dat` | `crates/wolf-formats/src/common_event.rs` | m0-hello, m1-common-events; sample game (local) |
-| [commands.md](commands.md) | Event commands in maps and common events: generic layout, codes, argument layouts, variable references | `crates/wolf-formats/src/command.rs` | m0-hello, m1-routes, m1-common-events, m1-commands-vars |
+| [commands.md](commands.md) | Event commands in maps and common events: generic layout, codes, argument layouts, variable references | `crates/wolf-formats/src/command.rs` | m0-hello, m1-routes, m1-common-events, m1-commands-vars, m1-commands-flow, m1-commands-media |
+| [charachip.md](charachip.md) | `CharaChip/*.png` character images: how they are cut into frames and directions | none yet (renderer, M3) | m1-commands-media |
 | [references.md](references.md) | Community projects we may consult (license checked) and those we must not | — | — |
 
 Not yet documented (planned in [M1_BACKLOG.md](../M1_BACKLOG.md#tasks)): `TileSetData.dat`,
