@@ -22,11 +22,12 @@ fixture established and the questions it raised.
 | `m1-commands-flow` | `m1-database-2` | eight map events: loops (170, 171, 176, 179, 498), labels (212, 213), wait (180, 202), comment, debug text, checkpoint (103, 106, 107, 99), erase event on itself and another event (173), exit event (172), reserve common event (211), return to title and end game (174, 175) | | `wolf-formats` (`tests/m1_commands_flow.rs`) | [NOTES](m1-commands-flow/NOTES.md), [PROVENANCE](m1-commands-flow/PROVENANCE.md) |
 | `m1-commands-media` | `m1-commands-flow` | seven map events: transfer (130), sound (140), pictures (150), screen color, flash, shake, zoom (151, 280, 290), transitions (160–162), party graphic (270), key input and input control (123, 126); the media set (`--media`: picture, white-ball character, SE, BGM) | | `wolf-formats` (`tests/m1_commands_media.rs`) | [NOTES](m1-commands-media/NOTES.md), [PROVENANCE](m1-commands-media/PROVENANCE.md) |
 | `m1-maptree` | `m1-commands-media` | five maps of different sizes on two levels (`MapTree.dat`, `MapTreeOpenStatus.dat`), sibling order changed with "move up", map settings in system DB type 0 with a map BGM, transfer to another map and back | | `wolf-formats` (`tests/m1_maptree.rs`), `wolf-cli` (dump) | [NOTES](m1-maptree/NOTES.md), [PROVENANCE](m1-maptree/PROVENANCE.md) |
+| `m1-tileset` | `m1-maptree` | tileset 0 with three autotiles (`--tileset`), tag numbers and tile settings (impassable, one direction, above hero, counter); a second tileset used by `tree_b`; autotile shapes (single cell, lines, square, ring, two slots side by side, animated) and base tiles on the upper layers painted on `root2` | | `wolf-formats` (`tests/m1_tileset.rs`), `wolf-cli` (dump) | [NOTES](m1-tileset/NOTES.md), [PROVENANCE](m1-tileset/PROVENANCE.md) |
 
 `tools/` holds [`generate_assets.py`](tools/generate_assets.py), which writes the placeholder
 tileset and system graphics every fixture uses (see [tools/README.md](tools/README.md)).
 
-Planned fixtures (`m1-commands-save`, `m1-tileset`,
+Planned fixtures (`m1-commands-save`,
 `m1-gamedat`, edition-specific text fixtures, a 3.x sample) and the questions
 they should answer are listed in
 [docs/M1_BACKLOG.md](../../docs/M1_BACKLOG.md#fixtures-needed).

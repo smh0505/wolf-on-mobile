@@ -20,4 +20,13 @@ uv run --no-project --with pillow tests/fixtures/tools/generate_assets.py tests/
 | `SE/fixture_se.wav` | 0.2 s sine beep, 880 Hz (mono, 16-bit, 22,050 Hz) |
 | `BGM/fixture_bgm.wav` | 2 s, 440 Hz then 554 Hz sine (same format) |
 
+`--tileset` adds the autotiles used from `m1-tileset` on, in the editor's autotile shape (5 blocks
+of 16×16 stacked, one 16 px column per frame; measured on the sample game):
+
+| File | Content |
+|---|---|
+| `MapChip/[A]fixture_auto_a.png` | 16×80, one frame. Blocks top to bottom red, orange, yellow, green, blue; each 8×8 quarter has its own shade and a dark dot in its outer corner |
+| `MapChip/[A]fixture_auto_b.png` | the same, tinted toward blue-purple, to tell two autotiles apart |
+| `MapChip/[A]fixture_auto_anim.png` | 48×80, three frames like `auto_a`, marked with 1, 2 and 3 white pixels |
+
 The committed PNGs must equal the script's output.

@@ -4,11 +4,14 @@ Usage (from the repo root), for example:
 
     uv run --no-project --with pillow tests/fixtures/tools/generate_assets.py tests/fixtures/m0-hello/Data
     uv run --no-project --with pillow tests/fixtures/tools/generate_assets.py --media <Data>
+    uv run --no-project --with pillow tests/fixtures/tools/generate_assets.py --tileset <Data>
 
 Writes MapChip/[Base]WorldMap_custom.png and SystemGraphic/{WindowBase,CursorBase,Text_Pause}.png
 into the given Data directory. With --media it also writes the media set used from
 m1-commands-media on: Picture/fixture_pic.png, CharaChip/fixture_hero.png, SE/fixture_se.wav and
-BGM/fixture_bgm.wav. Plain shapes only; no third-party material. Initial version written
+BGM/fixture_bgm.wav. With --tileset it writes the autotiles used from m1-tileset on:
+MapChip/[A]fixture_auto_a.png, [A]fixture_auto_b.png (still) and [A]fixture_auto_anim.png
+(3 frames). Plain shapes only; no third-party material. Initial version written
 with help from Google Gemini, then adjusted for this project. Output is deterministic.
 """
 
@@ -155,10 +158,49 @@ def media(data: Path) -> None:
     write_wav(data / "BGM" / "fixture_bgm.wav", [(440.0, 1.0), (554.37, 1.0)])
 
 
+# Autotile block colors, top to bottom: red, orange, yellow, green, blue.
+AUTOTILE_BLOCKS = [(200, 60, 60), (220, 140, 50), (220, 200, 60), (70, 170, 80), (60, 110, 210)]
+
+
+def autotile(path: Path, frames: int = 1, tint: tuple[int, int, int] = (0, 0, 0)) -> None:
+    """Autotile: one 16 px column per frame, 5 blocks of 16x16 stacked (16 x 80 per frame).
+
+    Same shape as the editor's autotile images (measured on the sample game: 16, 32, 64 or 96
+    px wide, 80 px high). Each block has its own color (AUTOTILE_BLOCKS) and each 8x8 quarter
+    its own shade, with a dot in the quarter's outer corner, so a screenshot shows which block
+    and quarter the editor drew in each corner of a cell. Animation frames add 1-3 white
+    pixels in the top-left quarter of every block (frame 0: one). `tint` shifts all colors so
+    two autotiles can be told apart.
+    """
+    img = Image.new("RGBA", (16 * frames, 80), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(img)
+    shades = [1.15, 0.95, 0.8, 0.65]  # top left, top right, bottom left, bottom right
+    corners = [(1, 1), (6, 1), (1, 6), (6, 6)]  # dot in each quarter's outer corner
+    for frame in range(frames):
+        for block, color in enumerate(AUTOTILE_BLOCKS):
+            for q, (shade, (dx, dy)) in enumerate(zip(shades, corners)):
+                x0 = frame * 16 + (q % 2) * 8
+                y0 = block * 16 + (q // 2) * 8
+                fill = tuple(max(0, min(255, int(c * shade) + t)) for c, t in zip(color, tint))
+                draw.rectangle([x0, y0, x0 + 7, y0 + 7], fill=fill + (255,))
+                draw.point((x0 + dx, y0 + dy), fill=(20, 20, 20, 255))
+            for i in range(frame + 1):
+                draw.point((frame * 16 + 3 + i, block * 16 + 3), fill=(255, 255, 255, 255))
+    img.save(path)
+
+
+def tileset(data: Path) -> None:
+    (data / "MapChip").mkdir(parents=True, exist_ok=True)
+    autotile(data / "MapChip" / "[A]fixture_auto_a.png")
+    autotile(data / "MapChip" / "[A]fixture_auto_b.png", tint=(-40, -40, 40))
+    autotile(data / "MapChip" / "[A]fixture_auto_anim.png", frames=3)
+
+
 def main() -> int:
     args = sys.argv[1:]
     with_media = "--media" in args
-    args = [a for a in args if a != "--media"]
+    with_tileset = "--tileset" in args
+    args = [a for a in args if a not in ("--media", "--tileset")]
     if len(args) != 1:
         print(__doc__, file=sys.stderr)
         return 2
@@ -171,6 +213,8 @@ def main() -> int:
     text_pause(data / "SystemGraphic" / "Text_Pause.png")
     if with_media:
         media(data)
+    if with_tileset:
+        tileset(data)
     return 0
 
 
