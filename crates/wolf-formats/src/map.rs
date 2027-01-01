@@ -17,8 +17,43 @@ const PAGE_END: &[u8] = &[0x7A];
 const EVENT_END: &[u8] = &[0x70];
 const MAP_END: &[u8] = &[0x66];
 
-/// Value of an empty cell in the upper two tile layers (observed in m0-hello).
+/// Value of an empty cell in the upper two tile layers (observed in m0-hello): "no autotile"
+/// with all corners 0.
 pub const EMPTY_TILE: u32 = 100_000;
+
+/// A tile-layer value, decoded (docs/formats/mps.md, verified in m1-tileset).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize)]
+pub enum Tile {
+    /// A base tile: index into the tileset's base image, left to right, top to bottom.
+    Base(u32),
+    /// An autotile cell. `slot` 0 = no autotile (the editor still computes corners for empty
+    /// cells next to painted ones), 1–15 = the tileset's autotile slots. `corners` = block of
+    /// the autotile image drawn in each 8×8 quarter, in the order top left, top right, bottom
+    /// left, bottom right: `0` outer corner, `1` left/right edge, `2` top/bottom edge, `3`
+    /// inner corner, `4` full.
+    Autotile {
+        /// Autotile slot, 0 = none.
+        slot: u32,
+        /// Autotile image block per quarter (0–4).
+        corners: [u8; 4],
+    },
+}
+
+impl Tile {
+    /// Decodes a tile-layer value: below 100000 a base tile, otherwise
+    /// `100000 * (slot + 1)` plus the four corner blocks as decimal digits.
+    pub fn from_value(value: u32) -> Self {
+        if value < EMPTY_TILE {
+            return Tile::Base(value);
+        }
+        let digits = value % EMPTY_TILE;
+        let digit = |place: u32| ((digits / place) % 10) as u8;
+        Tile::Autotile {
+            slot: value / EMPTY_TILE - 1,
+            corners: [digit(1000), digit(100), digit(10), digit(1)],
+        }
+    }
+}
 
 /// A parsed map.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]

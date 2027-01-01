@@ -25,6 +25,9 @@ pub(crate) fn dump_file(path: &Path, encoding: Encoding, tiles: bool) -> anyhow:
         Some("project") => serde_json::to_value(
             wolf_formats::parse_database_project(&data).with_context(parse_ctx)?,
         )?,
+        Some("dat") if stem == "tilesetdata" => {
+            serde_json::to_value(wolf_formats::parse_tilesets(&data).with_context(parse_ctx)?)?
+        }
         Some("dat") if stem == "maptree" => {
             serde_json::to_value(wolf_formats::parse_map_tree(&data).with_context(parse_ctx)?)?
         }
@@ -50,7 +53,7 @@ pub(crate) fn dump_file(path: &Path, encoding: Encoding, tiles: bool) -> anyhow:
             v
         }
         _ => bail!(
-            "{}: unsupported file type (supported so far: .mps, *.project, *DataBase.dat, CommonEvent.dat, MapTree.dat, MapTreeOpenStatus.dat)",
+            "{}: unsupported file type (supported so far: .mps, *.project, *DataBase.dat, CommonEvent.dat, MapTree.dat, MapTreeOpenStatus.dat, TileSetData.dat)",
             path.display()
         ),
     };
@@ -101,6 +104,17 @@ mod tests {
         .unwrap();
         assert_eq!(v["nodes"][1]["parent"], 0);
         assert_eq!(v["nodes"][1]["map"], 2);
+    }
+
+    #[test]
+    fn tileset() {
+        let v = dump_file(
+            &fixture("m1-tileset/Data/BasicData/TileSetData.dat"),
+            Encoding::ShiftJis,
+            false,
+        )
+        .unwrap();
+        assert_eq!(v["tilesets"][1]["name"], "ts_two");
     }
 
     #[test]

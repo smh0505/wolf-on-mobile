@@ -32,7 +32,7 @@ bytes (Shift-JIS in 2.x). Verified.
 | 20 | signature | verified | `00`×10, `"WOLFM"`, `00`×5 |
 | 5 | header bytes | unknown ([open](../M1_BACKLOG.md#maps-formatsmpsmd)) | `64 00 00 00 65` in 2.2961; candidate for version detection |
 | string | header string | unknown ([open](../M1_BACKLOG.md#maps-formatsmpsmd)) | `なし` ("none") in m0-hello. The community parser skips it as an opaque length-prefixed block |
-| u32 | tileset number | verified | 0 |
+| u32 | tileset number | verified | index into `TileSetData.dat` ([tileset.md](tileset.md)); m1-tileset `Map002.mps` uses 1 |
 | u32 | width | verified | tiles |
 | u32 | height | verified | tiles |
 | u32 | event count | verified | |
@@ -41,9 +41,21 @@ bytes (Shift-JIS in 2.x). Verified.
 | u8 | map end `0x66` | verified | last byte of the file |
 
 Tile layers are stored **column by column**: cell (x, y) is at index `x * height + y` (verified
-against `reference.png`). Values in the bottom layer index the base tileset image (0 = first
-16×16 tile, row-major across the 8-tile-wide image). Empty cells in the upper layers hold
-`100000`. Autotile values are not yet covered ([open](../M1_BACKLOG.md#maps-formatsmpsmd)).
+against `reference.png`).
+
+#### Tile values
+
+Verified in m1-tileset (parser: `Tile::from_value` in `map.rs`):
+
+- **Below `100000`: a base tile**, the index into the tileset's base image (0 = first 16×16
+  tile, left to right, top to bottom across the 8-tile-wide image). Any layer may hold one.
+- **`100000` and above: an autotile cell**: `100000 × (slot + 1)` plus four decimal digits, one
+  per 8×8 quarter in the order top left, top right, bottom left, bottom right. Each digit is the
+  block (0–4) of the autotile image drawn in that quarter ([tileset.md](tileset.md#autotile-images)).
+  Example: `200214` = slot 1, blocks 0, 2, 1, 4 (the top-left cell of a 3×3 square).
+- **Slot 0 = no autotile.** `100000` is an empty cell. The editor also writes corner digits into
+  empty cells next to painted ones (m1-tileset: `104141` left of an isolated cell); they draw
+  nothing as far as known ([open](../M1_BACKLOG.md#tilesets-formatstilesetmd)).
 
 ### Event
 

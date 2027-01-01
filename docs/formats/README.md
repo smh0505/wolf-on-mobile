@@ -6,16 +6,17 @@ Each document is updated in the same change as its parser.
 
 | Document | Files | Parser | Verified with |
 |---|---|---|---|
-| [mps.md](mps.md) | `MapData/*.mps` maps: header, tile layers, events, pages, move routes | `crates/wolf-formats/src/map.rs`, `route.rs` | m0-hello, m1-routes; the editor's sample game (local) |
+| [mps.md](mps.md) | `MapData/*.mps` maps: header, tile layers and tile values, events, pages, move routes | `crates/wolf-formats/src/map.rs`, `route.rs` | m0-hello, m1-routes, m1-tileset; the editor's sample game (local) |
 | [database.md](database.md) | `DataBase`, `CDataBase`, `SysDatabase` `.project` / `.dat` | `crates/wolf-formats/src/database.rs` | m1-database; sample game (local) |
 | [common-event.md](common-event.md) | `BasicData/CommonEvent.dat` | `crates/wolf-formats/src/common_event.rs` | m0-hello, m1-common-events; sample game (local) |
 | [commands.md](commands.md) | Event commands in maps and common events: generic layout, codes, argument layouts, variable references | `crates/wolf-formats/src/command.rs` | m0-hello, m1-routes, m1-common-events, m1-commands-vars, m1-commands-flow, m1-commands-media |
 | [maptree.md](maptree.md) | `BasicData/MapTree.dat`, `MapTreeOpenStatus.dat`; the map list in system DB type 0 | `crates/wolf-formats/src/map_tree.rs` | m1-maptree; sample game (local) |
+| [tileset.md](tileset.md) | `BasicData/TileSetData.dat`: base and autotile images, tags, tile settings; autotile images | `crates/wolf-formats/src/tileset.rs` | m1-tileset; sample game (local) |
 | [charachip.md](charachip.md) | `CharaChip/*.png` character images: how they are cut into frames and directions | none yet (renderer, M3) | m1-commands-media |
 | [references.md](references.md) | Community projects we may consult (license checked) and those we must not | — | — |
 
-Not yet documented (planned in [M1_BACKLOG.md](../M1_BACKLOG.md#tasks)): `TileSetData.dat`,
-`Game.dat`, `.wolf` archives.
+Not yet documented (planned in [M1_BACKLOG.md](../M1_BACKLOG.md#tasks)): `Game.dat`, `.wolf`
+archives.
 
 ## Conventions
 

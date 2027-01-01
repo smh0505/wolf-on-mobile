@@ -16,6 +16,7 @@ mod map_tree;
 mod reader;
 mod route;
 mod string;
+mod tileset;
 
 pub use command::{known_command_name, RawCommand};
 pub use common_event::{
@@ -26,9 +27,10 @@ pub use database::{
     FieldSchema, FieldValue, SpecialSetting, TableData, TypeSchema,
 };
 pub use error::{FormatError, Result};
-pub use map::{parse_map, EventPage, Map, MapEvent, PageCondition, EMPTY_TILE};
+pub use map::{parse_map, EventPage, Map, MapEvent, PageCondition, Tile, EMPTY_TILE};
 pub use map_tree::{
     parse_map_tree, parse_map_tree_open_status, MapTree, MapTreeNode, MapTreeOpenStatus,
 };
 pub use route::{CommandRoute, MoveCommand};
 pub use string::{WolfString, SERDE_TAG as WOLF_STRING_SERDE_TAG};
+pub use tileset::{parse_tilesets, Tileset, Tilesets, AUTOTILE_ENTRIES, AUTOTILE_SLOTS};

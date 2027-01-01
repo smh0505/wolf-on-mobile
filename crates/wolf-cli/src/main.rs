@@ -21,7 +21,7 @@ struct Cli {
 #[derive(Debug, Subcommand)]
 enum Command {
     /// Print a data file as JSON (supported so far: .mps maps, database .project/.dat,
-    /// CommonEvent.dat, MapTree.dat, MapTreeOpenStatus.dat).
+    /// CommonEvent.dat, MapTree.dat, MapTreeOpenStatus.dat, TileSetData.dat).
     Dump {
         /// Path to the data file.
         file: PathBuf,

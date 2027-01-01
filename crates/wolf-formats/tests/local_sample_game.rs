@@ -98,3 +98,42 @@ fn map_tree_parses_and_matches_map_settings() {
         .all(|n| n.parent == -1 || maps.contains(&n.parent)));
     assert_eq!(status.open.len(), tree.nodes.len());
 }
+
+#[test]
+fn tilesets_parse_and_match_maps() {
+    let Some(data) = sample_data() else { return };
+    let tilesets = wolf_formats::parse_tilesets(
+        &std::fs::read(data.join("BasicData/TileSetData.dat")).unwrap(),
+    )
+    .unwrap();
+    assert!(tilesets
+        .tilesets
+        .iter()
+        .all(|t| t.tags.len() == t.flags.len() && t.tags.len() >= wolf_formats::AUTOTILE_ENTRIES));
+    // Every map's tileset exists, and every tile value fits its tileset.
+    for entry in std::fs::read_dir(data.join("MapData")).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().and_then(|e| e.to_str()) != Some("mps") {
+            continue;
+        }
+        let map = wolf_formats::parse_map(&std::fs::read(&path).unwrap()).unwrap();
+        let ts = &tilesets.tilesets[map.tileset as usize];
+        for &value in map.layers.iter().flatten() {
+            match wolf_formats::Tile::from_value(value) {
+                wolf_formats::Tile::Base(i) => assert!(
+                    (i as usize) < ts.tags.len() - wolf_formats::AUTOTILE_ENTRIES,
+                    "{}: base tile {i}",
+                    path.display()
+                ),
+                wolf_formats::Tile::Autotile { slot, corners } => {
+                    assert!(slot as usize <= wolf_formats::AUTOTILE_SLOTS);
+                    assert!(
+                        corners.iter().all(|&c| c <= 4),
+                        "{}: {value}",
+                        path.display()
+                    );
+                }
+            }
+        }
+    }
+}

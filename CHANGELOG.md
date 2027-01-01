@@ -8,8 +8,8 @@ Versioning: [Semantic Versioning](https://semver.org/) — see
 ## [Unreleased]
 
 ### Added
-- Developer tool `wolf-cli`: `dump` prints a map, database, common event or map tree file as
-  JSON, `commands` lists how often each event command is used in a game's maps and common
+- Developer tool `wolf-cli`: `dump` prints a map, database, common event, map tree or tileset
+  file as JSON, `commands` lists how often each event command is used in a game's maps and common
   events.
 - Text decoding for games made with the Korean and English editors (not yet verified).
 

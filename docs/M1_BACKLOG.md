@@ -16,13 +16,15 @@ Community references for these formats: [formats/references.md](formats/referenc
   meanings (arguments, start conditions, colors, return value) and call codes 210 and 300.
 - Done: map tree parser (`MapTree.dat`, `MapTreeOpenStatus.dat`) with `wolf-cli dump` support
   and [formats/maptree.md](formats/maptree.md); fixture `m1-maptree`.
+- Done: tileset parser (`TileSetData.dat`) with `wolf-cli dump` support and
+  [formats/tileset.md](formats/tileset.md); autotile tile values decoded (`Tile`); fixture
+  `m1-tileset`.
 - Event commands named for every code in the sample game except save and load (220–222);
   fixtures `m1-commands-vars`, `m1-commands-flow`, `m1-commands-media`.
 
 ## Tasks
 
 1. Parsers for the remaining files, each with a format doc:
-   - `TileSetData.dat`: tileset images, autotiles, passability, tags.
    - `Game.dat`: title, fonts, settings. Most of the file is scrambled and re-scrambled on every
      save; needs its own investigation (see open questions).
 2. Typed command model: an enum with `Command::Unknown { code, ints, strings }` as fallback;
@@ -129,10 +131,6 @@ Fixtures: m0-hello ([NOTES](../tests/fixtures/m0-hello/NOTES.md), [PROVENANCE](.
     add, 2 multiply, 3 subtract; options 0x01 idle animation, 0x02 move animation, 0x04 fixed
     direction, 0x08 slip through, 0x10 above hero, 0x20 square hit box, 0x40 half step up.
   - Next: m1-routes follow-up with those settings changed.
-- **reference** Autotile values in the tile layers.
-  - Reference ([djytw](formats/references.md#format-descriptions-and-parser-libraries)): value ≥
-    100000 = autotile `value / 100000`; the lower digits give the four corner pieces.
-  - Next: m1-tileset.
 
 ### Common events ([formats/common-event.md](formats/common-event.md))
 
@@ -318,6 +316,28 @@ Fixtures: m1-maptree ([NOTES](../tests/fixtures/m1-maptree/NOTES.md), [PROVENANC
     `-2` on every map; the field names say `-3` = use the file name field.
   - Next: m1-gamedat or a map-settings follow-up with BGS, loop and distant view set.
 
+### Tilesets ([formats/tileset.md](formats/tileset.md))
+
+Fixtures: m1-tileset ([NOTES](../tests/fixtures/m1-tileset/NOTES.md), [PROVENANCE](../tests/fixtures/m1-tileset/PROVENANCE.md))
+
+- **partial** Tile settings bits: which of `0x01`, `0x04`, `0x08` is which direction, and
+  `0x20`, `0x100`, `0x200`.
+  - Verified ([m1-tileset](../tests/fixtures/m1-tileset/NOTES.md)): `0x0F` impassable, `0x02`
+    blocked from the left, `0x10` above the hero, `0x80` counter.
+  - Seen (sample game, local): bits `0x01`–`0x08`, `0x10`, `0x20`, `0x80`, `0x100`, `0x200`.
+  - Next: a tileset follow-up with the other three directions blocked one per tile and every
+    other setting in the tile settings panel tried once.
+- **partial** Autotile animation: frame count and speed, and the wider images.
+  - Verified ([m1-tileset](../tests/fixtures/m1-tileset/NOTES.md)): a 48 × 80 image is accepted
+    in a slot; the map value does not depend on the width.
+  - Seen (sample game, local): autotile images 16, 32, 64 and 96 px wide.
+  - Next: a test-play recording of `[A]fixture_auto_anim.png` (which frame follows which, how
+    many frames per step).
+- **open** Corner digits in empty cells (slot 0) next to painted autotiles, e.g. `104141`.
+  - Seen ([m1-tileset](../tests/fixtures/m1-tileset/NOTES.md)): on every layer around painted
+    autotiles; nothing visible in the editor.
+  - Next: check in the M3 renderer against a PC runtime screenshot that they draw nothing.
+
 ### Archives (`.wolf`)
 
 Fixtures: m0-hello ([NOTES](../tests/fixtures/m0-hello/NOTES.md), [PROVENANCE](../tests/fixtures/m0-hello/PROVENANCE.md))
@@ -374,6 +394,9 @@ One line per question: answer, fixture, doc.
 - Map tree layout (parent, map pairs; sibling order), folder flags, map numbers = system DB
   type 0 rows, map BGM as a BGM-list row, transfer (130) map field — m1-maptree —
   [formats/maptree.md](formats/maptree.md), [formats/commands.md](formats/commands.md).
+- Tileset file layout (files, tags, settings, tile order), autotile tile values (slot and
+  four corner blocks), autotile image blocks — m1-tileset —
+  [formats/tileset.md](formats/tileset.md), [formats/mps.md](formats/mps.md#tile-values).
 - Media and input commands 123, 126, 130, 140, 150, 151, 160–162, 270, 280, 290 (names and
   argument layouts); character image cells for the 8-direction type — m1-commands-media —
   [formats/commands.md](formats/commands.md), [formats/charachip.md](formats/charachip.md).
@@ -419,10 +442,10 @@ Steps:
 | ~~m1-commands-flow~~ (done: [NOTES](../tests/fixtures/m1-commands-flow/NOTES.md), [PROVENANCE](../tests/fixtures/m1-commands-flow/PROVENANCE.md)) | Loop, break, labels and jumps, wait, erase event, comments | 170–180 and others, erase event's `-2` |
 | ~~m1-commands-media~~ (done: [NOTES](../tests/fixtures/m1-commands-media/NOTES.md), [PROVENANCE](../tests/fixtures/m1-commands-media/PROVENANCE.md)) | Picture show/erase, sound play, transfer, screen effects | 130, 140, 150, 151, 161, 162… (needs a generated picture and sound) |
 | m1-commands-save | Save and load commands, load and save variable; a `SaveXX.sav` written by the PC runtime | 220, 221, 222; save file layout (M5) |
-| m1-tileset | Autotiles plus passability and tag settings, painted on the map | `TileSetData.dat`, autotile values (needs autotile images in `generate_assets.py`) |
+| ~~m1-tileset~~ (done: [NOTES](../tests/fixtures/m1-tileset/NOTES.md), [PROVENANCE](../tests/fixtures/m1-tileset/PROVENANCE.md)) | Autotiles plus passability and tag settings, painted on the map | `TileSetData.dat`, autotile values |
 | ~~m1-maptree~~ (done: [NOTES](../tests/fixtures/m1-maptree/NOTES.md), [PROVENANCE](../tests/fixtures/m1-maptree/PROVENANCE.md)) | 3 maps with parent and child, folder open state | `MapTree.dat`, `MapTreeOpenStatus.dat` |
 | m1-gamedat | Changed game settings: screen mode, fonts, title | `Game.dat` fields, the scrambled region |
 | m1-hello-ko / m1-hello-en | m0-hello with Korean or English text | CP949 / Windows-1252 (needs those editor editions) |
 | 3.x sample | Any file written by the 3.x editor (authored by us, or local only) | 3.x detection (needs the 3.x editor) |
 
-Next: `m1-tileset` (needs generated autotile images) or `m1-gamedat`.
+Next: `m1-gamedat` or `m1-commands-save`.
